@@ -1,3 +1,9 @@
+## 1.7-8 - 30/11/2026
+    - Impressoras SEDUC: campo "Procurar impressora" na Central do Suporte
+      (1.2.10), que filtra a lista do servidor pelo nome ou pela descrição,
+      sem diferenciar acentos e maiúsculas; as marcadas continuam à vista
+    - seduc_setup.sh 1.7-8: versão para levar a Central 1.2.10 às máquinas
+
 ## 1.7-7 - 30/11/2026
     - Correção da 1.7-6: as máquinas recusavam o pacote do sistema ("caminhos
       não permitidos: usr/share/pam-configs"), e as mudanças da 1.7-6 (Central
