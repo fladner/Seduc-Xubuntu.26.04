@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ## VARIABLES
-SCRIPT_VERSION="1.7-8"
+SCRIPT_VERSION="1.7-9"
 SEDUC_DIR="/usr/local/seduc"
 LOG_FILE="$SEDUC_DIR/logs/seduc_setup.log"
 SCRIPT_PATH="$(readlink -f "$0")"
@@ -727,6 +727,26 @@ pam_mount_so_dominio() {
     log "pam_mount: pastas do servidor só para os usuários do AD"
 }
 
+# Máquinas já no domínio (1.7-9): a pasta AvisoTela mudou para \\sedsrv2012\AvisoTela
+# e o papel de parede do domínio substitui a trava do papel de parede
+aviso_tela_dominio() {
+
+    local CONF="/etc/security/pam_mount.conf.xml"
+
+    if grep -q 'path="netlogon\\AvisoTela"' "$CONF" 2>/dev/null; then
+        sed -i 's|server="sedsrv1037.seduc.ce.gov.br" path="netlogon\\AvisoTela"|server="sedsrv2012.seduc.ce.gov.br" path="AvisoTela"|' "$CONF"
+        log "pam_mount: AvisoTela em sedsrv2012"
+    fi
+    if grep -qiE '^[[:space:]]*security[[:space:]]*=[[:space:]]*ads' /etc/samba/smb.conf 2>/dev/null &&
+       grep -qE '^passwd:.*[[:space:]]winbind([[:space:]]|$)' /etc/nsswitch.conf 2>/dev/null; then
+        mkdir -p "$SEDUC_DIR/flags"
+        [ -f "$SEDUC_DIR/flags/papel-dominio" ] || date '+%F %T' > "$SEDUC_DIR/flags/papel-dominio"
+        log "No domínio: papel de parede do AvisoTela, trava do papel de parede desligada"
+    else
+        log "Fora do domínio: papel de parede sem mudança"
+    fi
+}
+
 apply_patch_if_needed() {
 
     local FUNC_NAME="$1"
@@ -813,6 +833,7 @@ main() {
     apply_patch_if_needed painel_monitor_principal
     apply_patch_if_needed winbind_sem_enumerar
     apply_patch_if_needed pam_mount_so_dominio
+    apply_patch_if_needed aviso_tela_dominio
 
     log "Script finalizado com sucesso."
 }
