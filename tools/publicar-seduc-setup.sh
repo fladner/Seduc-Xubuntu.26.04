@@ -88,6 +88,25 @@ copiar_overlay() {
     permissoes "$1"
 }
 
+# conferir_caminhos <pacote.tar.gz>: a mesma conferência que o seduc_setup.sh faz nas
+# máquinas (ARQUIVOS_PERMITIDOS/ARQUIVOS_PASTAS). Um caminho fora dela faz a máquina
+# recusar o pacote inteiro (aconteceu na 1.7-6 com usr/share/pam-configs).
+conferir_caminhos() {
+    local PERM PASTAS INVALIDOS
+    PERM=$(sed -n "s/^ARQUIVOS_PERMITIDOS='\(.*\)'$/\1/p" "$ORIGEM")
+    PASTAS=$(sed -n "s/^ARQUIVOS_PASTAS='\(.*\)'$/\1/p" "$ORIGEM")
+    if [ -z "$PERM" ] || [ -z "$PASTAS" ]; then
+        echo "Não achei ARQUIVOS_PERMITIDOS/ARQUIVOS_PASTAS em $ORIGEM" >&2
+        return 1
+    fi
+    INVALIDOS=$(tar -tzf "$1" | grep -vE "$PERM" | grep -vE "$PASTAS" || true)
+    if [ -n "$INVALIDOS" ]; then
+        echo "Recusado: as máquinas não aceitam estes caminhos do overlay:" >&2
+        echo "$INVALIDOS" >&2
+        return 1
+    fi
+}
+
 # Lista sem comentários e linhas vazias
 limpa() { sed 's/#.*//; s/[[:space:]]//g; /^$/d' "$1"; }
 
@@ -134,6 +153,7 @@ done
 publicar_debs "$ATUALIZADOR/debs.txt"
 permissoes "$TMP/sistema"
 empacotar "$TMP/sistema" "$SAIDA/seduc-sistema.tar.gz"
+conferir_caminhos "$SAIDA/seduc-sistema.tar.gz" || exit 1
 assinar "$SAIDA/seduc-sistema.tar.gz"
 
 # Atualizadores antigos (até 1.6-2)

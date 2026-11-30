@@ -67,7 +67,6 @@ done
 install -D -m 644 "$MODELOS/seduc-logo.png" "$RAIZ/usr/share/pixmaps/seduc-logo.png"
 install -D -m 644 "$OVERLAY/usr/share/polkit-1/actions/br.gov.ce.seduc.impressora-ad.policy" \
     "$RAIZ/usr/share/polkit-1/actions/br.gov.ce.seduc.impressora-ad.policy"
-install -D -m 644 "$OVERLAY/usr/share/pam-configs/seduc-lista-ad" "$RAIZ/usr/share/pam-configs/seduc-lista-ad"
 install -D -m 644 "$MODELOS/seduc.menu" "$RAIZ/etc/xdg/menus/applications-merged/seduc.menu"
 install -D -m 644 "$MODELOS/seduc.directory" "$RAIZ/usr/share/desktop-directories/seduc.directory"
 

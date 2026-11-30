@@ -16,7 +16,7 @@ set -uo pipefail
 # O pam_exec roda com o ambiente vazio
 export PATH="/usr/sbin:/usr/bin:/sbin:/bin"
 
-SCRIPT_VERSION="1.7-6"
+SCRIPT_VERSION="1.7-7"
 
 #####################
 ## VARIABLE GLOBAL ##
@@ -25,6 +25,9 @@ LISTA_DIR="/var/lib/extrausers"
 LISTA="$LISTA_DIR/passwd"
 TRAVA="/run/lock/seduc-lista-login-ad.lock"
 PERFIL_PAM="seduc-lista-ad"
+# Criado aqui, não levado no pacote do sistema: o atualizador só aceita etc/, usr/local/
+# e usr/share/polkit-1/ (a 1.7-6 levava em usr/share/pam-configs e foi recusada)
+PERFIL_ARQ="/usr/share/pam-configs/$PERFIL_PAM"
 # Depois do 20-kubuntu.conf (MaximumUid=60000): os arquivos são lidos em ordem
 SDDM_CONF="/etc/sddm.conf.d/90-seduc-ad.conf"
 NSSWITCH="/etc/nsswitch.conf"
@@ -59,6 +62,11 @@ ligar() {
     [ -f "$LISTA" ] || install -m 644 /dev/null "$LISTA"
     # extrausers depois do winbind: o winbind continua sendo a fonte do usuário
     sed -i -E '/^passwd:/ s/[[:space:]]+extrausers//g; /^passwd:/ s/$/ extrausers/' "$NSSWITCH"
+    mkdir -p "$(dirname "$PERFIL_ARQ")"
+    printf '%s\n' "Name: Usuarios do AD na tela de login (SEDUC)" "Default: no" "Priority: 0" \
+        "Session-Type: Additional" "Session-Interactive-Only: yes" "Session:" \
+        "	optional	pam_exec.so quiet /usr/local/seduc/scripts/lista_login_ad.sh registrar" \
+        > "$PERFIL_ARQ"
     DEBIAN_FRONTEND=noninteractive pam-auth-update --enable "$PERFIL_PAM" || return 1
     mkdir -p "$(dirname "$SDDM_CONF")"
     # Com o UID máximo na faixa do AD aparecem também contas de sistema acima de 60000
@@ -76,6 +84,8 @@ EOF2
 
 desligar() {
     DEBIAN_FRONTEND=noninteractive pam-auth-update --remove "$PERFIL_PAM" 2>/dev/null || true
+    rm -f "$PERFIL_ARQ"
+    DEBIAN_FRONTEND=noninteractive pam-auth-update --package 2>/dev/null || true
     sed -i -E '/^passwd:/ s/[[:space:]]+extrausers//g' "$NSSWITCH"
     rm -f "$SDDM_CONF" "$LISTA"
     echo "Lista de usuários do AD na tela de login desligada"

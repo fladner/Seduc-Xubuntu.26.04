@@ -1,3 +1,11 @@
+## 1.7-7 - 30/11/2026
+    - Correção da 1.7-6: as máquinas recusavam o pacote do sistema ("caminhos
+      não permitidos: usr/share/pam-configs"), e as mudanças da 1.7-6 (Central
+      1.2.9, impressoras, Boas-vindas) não chegavam. O perfil do PAM da lista de
+      usuários do Kubuntu agora é criado pelo lista_login_ad.sh quando a lista
+      liga, fora do pacote; o publicador confere os caminhos antes de assinar
+    - seduc_setup.sh 1.7-7: versão para levar a correção às máquinas
+
 ## 1.7-6 - 27/11/2026
     - Boas-vindas: opção "Não mostrar mais ao entrar no computador" para o
       administrador, na página da Central do Suporte (1.2.9) e no botão "Não
