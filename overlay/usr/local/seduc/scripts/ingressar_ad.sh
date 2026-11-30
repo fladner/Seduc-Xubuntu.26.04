@@ -11,7 +11,7 @@
 
 set -uo pipefail
 
-SCRIPT_VERSION="1.7-6"
+SCRIPT_VERSION="1.7-9"
 
 #####################
 ## VARIABLE GLOBAL ##
@@ -24,6 +24,8 @@ LIGHTDM="/etc/lightdm/lightdm.conf"
 TIMESYNC="/etc/systemd/timesyncd.conf.d/seduc-ad.conf"
 CHRONY_FONTE="/etc/chrony/sources.d/seduc-ad.sources"
 LISTA_LOGIN="/usr/local/seduc/scripts/lista_login_ad.sh"
+# Com ela, a trava do papel de parede desliga: no domínio vale o AvisoTela (aviso_tela.sh)
+PAPEL_DOMINIO="/usr/local/seduc/flags/papel-dominio"
 
 # shellcheck source=/dev/null
 . "$AD_DIR/ad.conf"
@@ -210,6 +212,10 @@ entrar() {
     progresso 85 "Ajustando a tela de login..."
     tela_login
 
+    mkdir -p "$(dirname "$PAPEL_DOMINIO")"
+    date '+%F %T' > "$PAPEL_DOMINIO"
+    relatorio "Papel de parede" "o do domínio (AvisoTela do servidor), no próximo login; a trava do papel de parede foi desligada"
+
     relatorio "Impressoras" "cada usuário do AD instala pelo menu SEDUC > Impressoras SEDUC"
 
     progresso 100 "Concluído"
@@ -232,7 +238,7 @@ sair() {
     DEBIAN_FRONTEND=noninteractive pam-auth-update --remove winbind libpam-mount
     nsswitch_winbind off
     systemctl disable --now winbind || true
-    rm -f "$SUDOERS" "$TIMESYNC"
+    rm -f "$SUDOERS" "$TIMESYNC" "$PAPEL_DOMINIO"
     if [ -f "$CHRONY_FONTE" ]; then
         rm -f "$CHRONY_FONTE"
         chronyc reload sources || true

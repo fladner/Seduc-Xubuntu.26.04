@@ -17,7 +17,7 @@
 
 set -uo pipefail
 
-SCRIPT_VERSION="1.7-2"
+SCRIPT_VERSION="1.7-9"
 
 #####################
 ## VARIABLE GLOBAL ##
@@ -50,6 +50,9 @@ estado() {
     if [ -f "$MARCA" ]; then
         echo "papel=desligada"
         echo "tema=desligada"
+    elif [ -f "$RAIZ/usr/local/seduc/flags/papel-dominio" ]; then
+        echo "papel=dominio"
+        echo "tema=ativa"
     else
         echo "papel=ativa"
         echo "tema=ativa"

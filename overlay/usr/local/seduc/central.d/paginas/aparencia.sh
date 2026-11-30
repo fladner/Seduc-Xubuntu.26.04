@@ -24,6 +24,7 @@ texto_estado() {
     case "$1" in
         ativa)           echo "Protegido" ;;
         desligada)       echo "Liberado" ;;
+        dominio)         echo "Do domínio (AvisoTela do servidor)" ;;
         sem-laboratorio) echo "Sem perfil laboratório (o painel já é livre)" ;;
         *)               echo "Desconhecido" ;;
     esac

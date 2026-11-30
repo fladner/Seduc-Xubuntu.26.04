@@ -17,7 +17,7 @@ SAIDA="$PROJETO/out"
 VERSAO="$(cat "$OVERLAY/usr/local/seduc/version")"
 DEB="$SAIDA/seduc-ad-sige_${VERSAO}_amd64.deb"
 
-SCRIPTS=(painel_ad.sh ingressar_ad.sh lista_login_ad.sh painel_impressora_ad.sh instalar_impressora_ad.sh sige.sh sige_remoto.sh)
+SCRIPTS=(painel_ad.sh ingressar_ad.sh lista_login_ad.sh aviso_tela.sh painel_impressora_ad.sh instalar_impressora_ad.sh sige.sh sige_remoto.sh)
 ICONES=(sige.png sige-remoto.png)
 # Atalhos do menu: AD e impressoras abrem na Central do Suporte em web (pacote
 # seduc-central-suporte); os do SIGE são os mesmos da ISO
@@ -64,6 +64,8 @@ done
 for ARQ in "$MODELOS"/central.d/*.desktop; do
     install -D -m 644 "$ARQ" "$SEDUC/central.d/$(basename "$ARQ")"
 done
+# Papel de parede do domínio (AvisoTela) no login dos usuários do AD
+install -D -m 644 "$OVERLAY/etc/xdg/autostart/seduc-aviso-tela.desktop" "$RAIZ/etc/xdg/autostart/seduc-aviso-tela.desktop"
 install -D -m 644 "$MODELOS/seduc-logo.png" "$RAIZ/usr/share/pixmaps/seduc-logo.png"
 install -D -m 644 "$OVERLAY/usr/share/polkit-1/actions/br.gov.ce.seduc.impressora-ad.policy" \
     "$RAIZ/usr/share/polkit-1/actions/br.gov.ce.seduc.impressora-ad.policy"

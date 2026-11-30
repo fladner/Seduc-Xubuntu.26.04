@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Papel de parede do domínio SEDUC
+Comment=Aplica a imagem do AvisoTela do servidor aos usuários do domínio
+Exec=/usr/local/seduc/scripts/aviso_tela.sh
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-KDE-autostart-phase=2

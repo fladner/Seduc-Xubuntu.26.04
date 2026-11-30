@@ -1,3 +1,16 @@
+## 1.7-9 - 30/11/2026
+    - Papel de parede do domínio: no login dos usuários do AD, a imagem do
+      AvisoTela do servidor vira o papel de parede, esticada no tamanho da
+      tela, como no Windows da SEDUC; uma cópia local fica para o login fora
+      da rede (aviso_tela.sh, no Xubuntu, no Kubuntu e no Ubuntu)
+    - A pasta AvisoTela mudou de servidor: \\sedsrv2012\AvisoTela (antes
+      \\sedsrv1037\netlogon\AvisoTela); as máquinas já no domínio recebem
+      o ajuste no atualizador e no .deb
+    - No domínio, a trava do papel de parede desliga (o papel de parede SEDUC
+      não volta mais por cima do AvisoTela); sair do domínio religa. Em
+      Proteções da aparência o papel de parede aparece como "Do domínio"
+    - seduc_setup.sh 1.7-9: versão para levar a mudança às máquinas
+
 ## 1.7-8 - 30/11/2026
     - Impressoras SEDUC: campo "Procurar impressora" na Central do Suporte
       (1.2.10), que filtra a lista do servidor pelo nome ou pela descrição,

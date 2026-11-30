@@ -28,6 +28,11 @@ case "$1" in
             sed -i 's/ user="\*"/ uid="1000000-19999999"/g' /etc/security/pam_mount.conf.xml
         fi
 
+        # A pasta AvisoTela (papel de parede do domínio) mudou para \\sedsrv2012\AvisoTela
+        if grep -q 'path="netlogon\\AvisoTela"' /etc/security/pam_mount.conf.xml 2>/dev/null; then
+            sed -i 's|server="sedsrv1037.seduc.ce.gov.br" path="netlogon\\AvisoTela"|server="sedsrv2012.seduc.ce.gov.br" path="AvisoTela"|' /etc/security/pam_mount.conf.xml
+        fi
+
         if ! grep -qiE '^[[:space:]]*security[[:space:]]*=[[:space:]]*ads' /etc/samba/smb.conf 2>/dev/null; then
             systemctl disable --now winbind.service 2>/dev/null || true
             DEBIAN_FRONTEND=noninteractive pam-auth-update --remove winbind libpam-mount || true

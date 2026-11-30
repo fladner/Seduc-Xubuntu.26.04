@@ -5,8 +5,10 @@ set -euo pipefail
 # Wallpaper Lock (autostart do XFCE): papel de parede SEDUC em cada login.
 # Desligado pela Central do Suporte ("Proteções da aparência"): com a marca
 # /usr/local/seduc/flags/aparencia-livre, o papel de parede do usuário fica.
-SCRIPT_VERSION="1.7-2"
+SCRIPT_VERSION="1.7-9"
 [ -f /usr/local/seduc/flags/aparencia-livre ] && exit 0
+# No domínio, o papel de parede é o AvisoTela do servidor (aviso_tela.sh)
+[ -f /usr/local/seduc/flags/papel-dominio ] && exit 0
 
 # Wallpaper Padrão
 WALLPAPER="/usr/share/xfce4/backdrops/default.png"
