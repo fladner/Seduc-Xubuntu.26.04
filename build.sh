@@ -358,35 +358,41 @@ gerar_casper() {
 }
 
 # O mksquashfs às vezes para com "xz uncompress failed with error code 9" num ponto
-# diferente a cada vez (provável falha de memória do computador do build). Até 3
-# tentativas; cada imagem gerada é descompactada inteira para conferir todos os blocos
-# antes de seguir para a ISO.
+# diferente a cada vez (provável falha de memória do computador do build). Repete até
+# dar certo; cada imagem gerada é descompactada inteira para conferir todos os blocos
+# antes de seguir para a ISO. Outra falha (disco cheio, por exemplo) encerra o build.
+ERRO_XZ='uncompress|decompress|corrupt|failed to read|read_block|read_fs_bytes'
 compactar() {
-    local TENTATIVA SAIDA="$CASPER/minimal.squashfs" CONFERE="$BUILD/sqconfere"
-    for TENTATIVA in 1 2 3; do
-        log "Compactando minimal.squashfs (xz, demora bastante) - tentativa $TENTATIVA de 3"
-        if ! mksquashfs "$ROOTFS" "$SAIDA" -noappend -comp xz -Xbcj x86 -b 1M; then
-            log "AVISO: a compactação falhou na tentativa $TENTATIVA"
+    local TENTATIVA=0 SAIDA="$CASPER/minimal.squashfs" CONFERE="$BUILD/sqconfere"
+    local SQLOG="$BUILD/mksquashfs.log"
+    while true; do
+        TENTATIVA=$((TENTATIVA + 1))
+        log "Compactando minimal.squashfs (xz, demora bastante) - tentativa $TENTATIVA"
+        if ! mksquashfs "$ROOTFS" "$SAIDA" -noappend -comp xz -Xbcj x86 -b 1M 2>&1 | tee "$SQLOG"; then
+            if ! grep -qiE "$ERRO_XZ" "$SQLOG"; then
+                rm -f "$SAIDA"
+                log "ERRO: a compactação falhou por outro motivo (veja acima): build encerrado"
+                exit 1
+            fi
+            log "AVISO: a compactação falhou na tentativa $TENTATIVA (xz): tentando de novo"
             continue
         fi
+        rm -f "$SQLOG"
         log "Conferindo a imagem (descompacta todos os blocos)"
         rm -rf "$CONFERE"
         # O código de saída do unsquashfs também acusa avisos sem importância (xattr):
         # só conta como falha um erro de leitura ou descompactação dos dados
         unsquashfs -n -q -d "$CONFERE" "$SAIDA" > "$CONFERE.log" 2>&1 || true
         rm -rf "$CONFERE"
-        if ! grep -qiE 'uncompress|decompress|corrupt|failed to read|read_block|read_fs_bytes' "$CONFERE.log"; then
+        if ! grep -qiE "$ERRO_XZ" "$CONFERE.log"; then
             rm -f "$CONFERE.log"
-            log "Imagem conferida"
+            log "Imagem conferida (tentativa $TENTATIVA)"
             return 0
         fi
-        grep -iE 'uncompress|decompress|corrupt|failed to read|read_block|read_fs_bytes' "$CONFERE.log" | head -5
+        grep -iE "$ERRO_XZ" "$CONFERE.log" | head -5
         rm -f "$CONFERE.log"
-        log "AVISO: a imagem gerada na tentativa $TENTATIVA não descompacta"
+        log "AVISO: a imagem gerada na tentativa $TENTATIVA não descompacta: tentando de novo"
     done
-    rm -f "$SAIDA"
-    log "ERRO: a compactação falhou 3 vezes. Teste a memória do computador (memtest)."
-    exit 1
 }
 
 # Caminhos relativos dos arquivos em iso/
