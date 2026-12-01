@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 
 # Chamado pelo welcome.sh via pkexec com os logins marcados, na ordem da lista.
-# Uso: criar_usuarios.sh [--id <escola|crede> <INEP|CREDE> <AMBIENTE> <nome da escola> | --manter-nome] <login> [login...]
+# Uso: criar_usuarios.sh --seduc | [--id <escola|crede> <INEP|CREDE> <AMBIENTE> <nome da escola> | --manter-nome] <login> [login...]
 # Com --id (Central do Suporte), o nome do computador vem do identificar_computador.sh;
 # sem ele, do primeiro usuário marcado, como antes.
 
 set -euo pipefail
 
-SCRIPT_VERSION="1.6-1"
+SCRIPT_VERSION="1.7-11"
 
 #####################
 ## VARIABLE GLOBAL ##
 #####################
 SCRIPTS="/usr/local/seduc/scripts"
 LOG="/usr/local/seduc/logs/criar_usuarios.log"
+FLAG="/usr/local/seduc/flags/pos-install"
 
 # Nome exibido de cada usuário da escola. Mantenha em sincronia com welcome.sh
 declare -A NOMES=(
@@ -55,6 +56,16 @@ echo "Usuários pedidos: $*"
 if [[ $EUID -ne 0 ]]; then
     echo "Este script precisa ser executado como root."
     exit 1
+fi
+
+# --seduc (Boas-vindas na opção SEDUC): não cria usuários locais, o login é pelo AD;
+# só marca a pós-instalação como feita (a Boas-vindas para de abrir no login)
+if [[ "${1:-}" == "--seduc" ]]; then
+    echo "--- SEDUC: nenhum usuário local criado; nome do computador mantido: $(hostname)"
+    mkdir -p "$(dirname "$FLAG")"
+    touch "$FLAG"
+    echo "===== FIM $(date) ====="
+    exit 0
 fi
 
 IDENT=()
@@ -104,9 +115,9 @@ for (( i=${#ESCOLA[@]}-1; i>=0; i-- )); do
         "$LOGIN" "${NOMES[$LOGIN]}" "$LOGIN" "${ABREV[$LOGIN]}" "esc"
 done
 
-# Aluno é sempre o primeiro da lista: se marcado, o computador vira laboratório
+# Aluno: só cria o usuário (sem as mudanças do antigo perfil laboratório)
 if (( ALUNO )); then
-    echo "--- Configurando Aluno (laboratório)"
+    echo "--- Criando o usuário Aluno"
     "$SCRIPTS/configurar_perfil_lab.sh" "Aluno" "alu" "lab"
 fi
 

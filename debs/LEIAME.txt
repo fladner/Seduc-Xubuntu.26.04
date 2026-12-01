@@ -17,8 +17,8 @@ Conferir:  sha256sum *.deb
 
 Central do Suporte em web (repositório fladner/central-suporte, compilado do
 código; o pacote/empacotar.sh gera o .deb e o pacote de entrega com o incorporar.sh):
-  seduc-central-suporte_1.2.10_amd64.deb
-             480aa50f3d4fb81e5cdda5e55a3d0e17c4045d4ec1dfe6b7462146e4dca15fef
+  seduc-central-suporte_1.2.11_amd64.deb
+             5528bcb9da844956ae2846bdd63f5a41dd88217518a74719f07dbe29886b7bb1
 
 Agente VDE-CE (seduc-netmonitor-agent, em Go, tela web), do canal testing do
 repositório apt.fladnernetworks.com.br (Release assinado pela chave de

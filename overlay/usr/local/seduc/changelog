@@ -1,3 +1,14 @@
+## 1.7-11 - 01/12/2026
+    - Boas-vindas: marcar o Aluno só cria o usuário. Não troca mais o nome do
+      computador, não trava o painel, não tira o protetor de tela e não apaga a
+      configuração da área de trabalho dos outros usuários (o antigo perfil
+      laboratório); o nome do computador vem da escola, da CREDE ou dos outros
+      usuários marcados (configurar_perfil_lab.sh e criar_usuarios.sh)
+    - Boas-vindas na opção SEDUC: não cria usuários locais (o login é pelo AD);
+      o computador fica com o nome atual e a Boas-vindas para de abrir no
+      login (Central do Suporte 1.2.11 e criar_usuarios.sh --seduc)
+    - seduc_setup.sh 1.7-11: versão em aberto
+
 ## 1.7-10 - 30/11/2026
     - Build da ISO: a compactação do sistema (mksquashfs) tenta até 3 vezes
       quando para com "xz uncompress failed", e cada imagem gerada é
