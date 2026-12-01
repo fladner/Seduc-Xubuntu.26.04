@@ -20,6 +20,16 @@ código; o pacote/empacotar.sh gera o .deb e o pacote de entrega com o incorpora
   seduc-central-suporte_1.2.10_amd64.deb
              480aa50f3d4fb81e5cdda5e55a3d0e17c4045d4ec1dfe6b7462146e4dca15fef
 
+Agente VDE-CE (seduc-netmonitor-agent, em Go, tela web), do canal testing do
+repositório apt.fladnernetworks.com.br (Release assinado pela chave de
+config/fladnernetworks-archive-keyring.gpg). Vai à frente do stable (0.7.3),
+na ISO e nas máquinas instaladas (config/debs-atualizador.txt). Quando o stable
+passar desta versão, tire o .deb daqui e de config/debs-atualizador.txt e volte o
+nome do pacote em config/pacotes-instalar.txt:
+  https://apt.fladnernetworks.com.br/pool/testing/s/seduc-netmonitor-agent/seduc-netmonitor-agent_0.8.5-2_amd64.deb
+  seduc-netmonitor-agent_0.8.5-2_amd64.deb
+             a176fc19cf306d63a2f560e45d26830c3f1e1f73e05090efdc9e2a405ca55547
+
 Web PKI (Lacuna) - componente nativo, instalado no build:
   https://get.webpkiplugin.com/Downloads/2.16.1/setup-deb-64
   webpki-plugin-2.16.1-amd64.deb (pacote lacuna-webpki)

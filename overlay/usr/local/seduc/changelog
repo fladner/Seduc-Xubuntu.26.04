@@ -1,3 +1,14 @@
+## 1.7-10 - 30/11/2026
+    - Build da ISO: a compactação do sistema (mksquashfs) tenta até 3 vezes
+      quando para com "xz uncompress failed", e cada imagem gerada é
+      descompactada inteira para conferir todos os blocos antes de virar ISO
+    - Agente VDE-CE 0.8.5-2 na ISO (antes 0.7.3-1): agente em Go, com a tela
+      em página web aberta dentro da Central do Suporte, no lugar das janelas
+      yad. O item VDE-CE da Central passa a ser do próprio pacote. As máquinas
+      já instaladas recebem o mesmo pacote pelo atualizador (seduc_setup.sh),
+      mantendo o provisionamento e os horários das medições
+    - seduc_setup.sh 1.7-10: versão em aberto
+
 ## 1.7-9 - 30/11/2026
     - Papel de parede do domínio: no login dos usuários do AD, a imagem do
       AvisoTela do servidor vira o papel de parede, esticada no tamanho da

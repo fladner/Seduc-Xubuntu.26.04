@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=VDE-CE
-Comment=Velocímetro Digital Escolar: status e provisionamento do agente
-Exec=/usr/bin/netmonitor-agent-gui
-Icon=network-workgroup
-Terminal=false
-X-SEDUC-Acesso=admin
-TryExec=/usr/bin/netmonitor-agent-gui

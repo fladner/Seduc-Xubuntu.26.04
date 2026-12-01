@@ -1,7 +1,7 @@
 # Pacotes instalados no chroot durante o build (repositórios Ubuntu, Mozilla e NetMonitor).
 # Um por linha; linhas com # são ignoradas. Os .deb de debs/ são instalados junto.
 hplip-gui
-seduc-netmonitor-agent
+# seduc-netmonitor-agent (VDE-CE): vem de debs/ (0.8.5-2, canal testing), à frente do stable
 synaptic
 anydesk
 firefox

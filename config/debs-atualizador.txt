@@ -6,3 +6,6 @@
 # Só pacotes nossos: os de terceiros (RustDesk, Web PKI, Epson) vêm pelos canais
 # oficiais. O seduc-ad-sige é interno e NUNCA entra aqui (o publicador recusa).
 seduc-central-suporte
+# Agente VDE-CE (repositório próprio, FladnerNetworks): vai pelo atualizador enquanto
+# a versão de debs/ estiver à frente do canal stable
+seduc-netmonitor-agent
