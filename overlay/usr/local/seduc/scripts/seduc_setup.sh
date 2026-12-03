@@ -758,6 +758,11 @@ administradores_dominio() {
     else
         log_error "Domínio: falha ao atualizar os administradores do AD"
     fi
+    if "$SCRIPT" pasta_pessoal >/dev/null 2>&1; then
+        log "Domínio: pasta pessoal do AD pelo /etc/skel antes do pam_mount"
+    else
+        log_error "Domínio: falha ao ajustar a pasta pessoal do AD (pam_mkhomedir)"
+    fi
 }
 
 apply_patch_if_needed() {

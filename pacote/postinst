@@ -46,6 +46,8 @@ case "$1" in
             "$SEDUC/scripts/lista_login_ad.sh" ligar || true
             # sudo e administrador do polkit para os GRUPOS_ADMIN do ad.conf
             "$SEDUC/scripts/ingressar_ad.sh" administradores >/dev/null 2>&1 || true
+            # pam_mkhomedir antes do pam_mount (.bashrc e .profile do /etc/skel)
+            "$SEDUC/scripts/ingressar_ad.sh" pasta_pessoal >/dev/null 2>&1 || true
         fi
         ;;
 esac

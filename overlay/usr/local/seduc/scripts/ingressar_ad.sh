@@ -9,6 +9,7 @@
 # Uso: ingressar_ad.sh entrar <usuario> <computador> [ou]
 #      ingressar_ad.sh sair   <usuario>
 #      ingressar_ad.sh administradores   (refaz sudo e polkit dos GRUPOS_ADMIN do ad.conf)
+#      ingressar_ad.sh pasta_pessoal     (pam_mkhomedir antes do pam_mount; .bashrc de quem já entrou)
 
 set -uo pipefail
 
@@ -27,6 +28,15 @@ LIGHTDM="/etc/lightdm/lightdm.conf"
 TIMESYNC="/etc/systemd/timesyncd.conf.d/seduc-ad.conf"
 CHRONY_FONTE="/etc/chrony/sources.d/seduc-ad.sources"
 LISTA_LOGIN="/usr/local/seduc/scripts/lista_login_ad.sh"
+# Perfil do PAM criado aqui (o atualizador não leva usr/share/pam-configs): o mkhomedir
+# do pacote tem prioridade 0 e ficava depois do pam_mount (128), que cria a pasta pessoal
+# vazia para os pontos de montagem; o pam_mkhomedir achava a pasta pronta e não copiava
+# o /etc/skel (.bashrc, .profile: terminal sem cores)
+PERFIL_MKHOMEDIR="seduc-mkhomedir"
+PERFIL_MKHOMEDIR_ARQ="/usr/share/pam-configs/$PERFIL_MKHOMEDIR"
+# Faixa do idmap do smb.conf do ingresso (usuários do AD)
+UID_MIN_AD=1000000
+UID_MAX_AD=19999999
 # Com ela, a trava do papel de parede desliga: no domínio vale o AvisoTela (aviso_tela.sh)
 PAPEL_DOMINIO="/usr/local/seduc/flags/papel-dominio"
 
@@ -36,11 +46,14 @@ PAPEL_DOMINIO="/usr/local/seduc/flags/papel-dominio"
 #########
 ## LOG ##
 #########
-# Refazer os administradores (atualizador, .deb) não apaga o log e o relatório do ingresso
-if [ "${1:-}" = administradores ]; then
-    LOG="/usr/local/seduc/logs/ingressar_ad-administradores.log"
-    RELATORIO="/usr/local/seduc/logs/ingressar_ad-administradores.relatorio"
-fi
+# Os ajustes de máquinas já no domínio (atualizador, .deb) não apagam o log e o
+# relatório do ingresso
+case "${1:-}" in
+    administradores|pasta_pessoal)
+        LOG="/usr/local/seduc/logs/ingressar_ad-$1.log"
+        RELATORIO="/usr/local/seduc/logs/ingressar_ad-$1.relatorio"
+        ;;
+esac
 mkdir -p "$(dirname "$LOG")"
 [ -f "$LOG" ] && mv -f "$LOG" "$LOG.bak"
 exec 3>&1 >"$LOG" 2>&1
@@ -154,6 +167,39 @@ tela_login() {
 # sudo e administrador do polkit (Discover, configurações do sistema, pkexec) para os
 # GRUPOS_ADMIN. O polkit pede a senha do próprio usuário: a lista de membros de um grupo
 # do AD não vem pelo winbind (sem enumerar), então a regra confere o grupo de quem pede.
+# Pasta pessoal do usuário do AD criada a partir do /etc/skel no 1º login: o
+# pam_mkhomedir roda antes do pam_mount. Quem já entrou e ficou sem os arquivos do
+# bash recebe só os que faltam (os outros do skel ficam de fora: a pessoa já usa a conta)
+pasta_pessoal() {
+    local L_MK L_MT D U G F COPIADOS=0
+    mkdir -p "$(dirname "$PERFIL_MKHOMEDIR_ARQ")"
+    printf '%s\n' "Name: Pasta pessoal pelo /etc/skel antes do pam_mount (SEDUC)" "Default: no" \
+        "Priority: 150" "Session-Type: Additional" "Session-Interactive-Only: yes" "Session:" \
+        "	optional	pam_mkhomedir.so" > "$PERFIL_MKHOMEDIR_ARQ"
+    DEBIAN_FRONTEND=noninteractive pam-auth-update --enable "$PERFIL_MKHOMEDIR" --remove mkhomedir
+    L_MK=$(grep -n '^[^#]*pam_mkhomedir\.so' /etc/pam.d/common-session | head -1 | cut -d: -f1)
+    L_MT=$(grep -n '^[^#]*pam_mount\.so' /etc/pam.d/common-session | head -1 | cut -d: -f1)
+    if [ -n "$L_MK" ] && { [ -z "$L_MT" ] || [ "$L_MK" -lt "$L_MT" ]; }; then
+        relatorio "Pasta pessoal" "criada pelo /etc/skel antes do pam_mount"
+    else
+        relatorio "Pasta pessoal" "FALHA: pam_mkhomedir não ficou antes do pam_mount no common-session"
+    fi
+
+    for D in /home/*/; do
+        D="${D%/}"
+        U=$(stat -c %u "$D") || continue
+        [ "$U" -ge "$UID_MIN_AD" ] && [ "$U" -le "$UID_MAX_AD" ] || continue
+        G=$(stat -c %g "$D")
+        for F in .bashrc .profile .bash_logout; do
+            [ -f "/etc/skel/$F" ] || continue
+            [ -e "$D/$F" ] || [ -L "$D/$F" ] && continue
+            install -m 644 -o "$U" -g "$G" "/etc/skel/$F" "$D/$F" && COPIADOS=$((COPIADOS + 1))
+            echo "skel: $D/$F"
+        done
+    done
+    relatorio "Arquivos do bash" "$COPIADOS copiados para quem já tinha entrado"
+}
+
 administradores() {
     local G LISTA=""
     {
@@ -228,7 +274,8 @@ entrar() {
 
     progresso 65 "Ativando o login dos usuários do domínio..."
     nsswitch_winbind on
-    DEBIAN_FRONTEND=noninteractive pam-auth-update --enable winbind mkhomedir libpam-mount
+    DEBIAN_FRONTEND=noninteractive pam-auth-update --enable winbind libpam-mount
+    pasta_pessoal
     if getent passwd "$USUARIO" >/dev/null; then
         relatorio "Login do domínio" "ativo (teste: $USUARIO encontrado)"
     else
@@ -270,7 +317,8 @@ sair() {
 
     progresso 50 "Desativando o login do domínio..."
     [ -x "$LISTA_LOGIN" ] && "$LISTA_LOGIN" desligar
-    DEBIAN_FRONTEND=noninteractive pam-auth-update --remove winbind libpam-mount
+    DEBIAN_FRONTEND=noninteractive pam-auth-update --remove winbind libpam-mount "$PERFIL_MKHOMEDIR"
+    rm -f "$PERFIL_MKHOMEDIR_ARQ"
     nsswitch_winbind off
     systemctl disable --now winbind || true
     rm -f "$SUDOERS" "$POLKIT_ADMIN" "$TIMESYNC" "$PAPEL_DOMINIO"
@@ -323,6 +371,13 @@ case "$ACAO" in
             administradores
         else
             relatorio "Administradores" "fora do domínio: nada a fazer"
+        fi
+        ;;
+    pasta_pessoal)
+        if grep -qiE '^[[:space:]]*security[[:space:]]*=[[:space:]]*ads' /etc/samba/smb.conf 2>/dev/null; then
+            pasta_pessoal
+        else
+            relatorio "Pasta pessoal" "fora do domínio: nada a fazer"
         fi
         ;;
     *)
