@@ -1,3 +1,13 @@
+## 1.7-12 - 03/12/2026
+    - Domínio (AD): o login dos usuários do domínio falhava depois de reiniciar
+      ("conta não existe"): o winbind subia antes da rede e não refazia a conexão
+      com o controlador. Agora ele espera a rede e confere a confiança com o
+      domínio no boot (winbind.service.d/seduc-conexao.conf, também no .deb do AD)
+    - Domínio (AD): os usuários do domínio montam, desbloqueiam e ejetam também os
+      discos e partições internos do computador sem a senha do administrador, além
+      de pendrive e HD externo; a regra (60-seduc-ad.rules) passa a ir no .deb do AD
+    - seduc_setup.sh 1.7-12: versão em aberto
+
 ## 1.7-11 - 01/12/2026
     - Boas-vindas: marcar o Aluno só cria o usuário. Não troca mais o nome do
       computador, não trava o painel, não tira o protetor de tela e não apaga a

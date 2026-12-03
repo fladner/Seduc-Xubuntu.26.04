@@ -12,6 +12,9 @@ case "$1" in
     configure)
         install -d -o root -g adm -m 2775 "$SEDUC/logs"
 
+        # Drop-in do winbind (espera a rede e confere a confiança com o domínio no boot)
+        systemctl daemon-reload 2>/dev/null || true
+
         # Ingressos antigos enumeravam todos os usuários do AD: a tela de login do SDDM
         # (Kubuntu) travava e o AccountsService atrasava
         if grep -qiE '^[[:space:]]*winbind enum (users|groups)[[:space:]]*=[[:space:]]*yes' /etc/samba/smb.conf 2>/dev/null; then

@@ -2,9 +2,11 @@
 // Usuário do AD = UID na faixa do idmap do winbind (ad/smb.conf: 1000000 - 19999999).
 //   - Instalador de Tokens (instalar_tokens.sh) sem a senha do administrador; o script
 //     só aceita os tokens e programas da lista dele.
-//   - Pendrive, HD externo, cartão de memória e leitor de CD/DVD ligados na USB: montar,
-//     desbloquear (criptografado), ejetar e desligar, mesmo quando o udisks trata o
-//     disco como interno (HD externo em gaveta USB pede a senha do administrador).
+//   - Discos: montar, desbloquear (criptografado), ejetar e desligar sem a senha do
+//     administrador. Vale para os discos e partições internos do computador (outro HD,
+//     partição do Windows) e para pendrive, HD externo, cartão de memória e CD/DVD.
+//     Formatar, particionar e mexer nas partições do sistema continuam com o administrador
+//     (ações de modify/fstab/loop não estão na lista).
 
 function seducUsuarioAD(usuario) {
     try {
@@ -15,7 +17,7 @@ function seducUsuarioAD(usuario) {
     }
 }
 
-var seducAcoesUSB = [
+var seducAcoesDisco = [
     "org.freedesktop.udisks2.filesystem-mount",
     "org.freedesktop.udisks2.filesystem-mount-system",
     "org.freedesktop.udisks2.encrypted-unlock",
@@ -33,9 +35,7 @@ polkit.addRule(function(action, subject) {
     if (action.id == "br.gov.ce.seduc.instalar-tokens" && seducUsuarioAD(subject.user)) {
         return polkit.Result.YES;
     }
-    if (seducAcoesUSB.indexOf(action.id) >= 0 &&
-        action.lookup("drive.removable.bus") == "usb" &&
-        seducUsuarioAD(subject.user)) {
+    if (seducAcoesDisco.indexOf(action.id) >= 0 && seducUsuarioAD(subject.user)) {
         return polkit.Result.YES;
     }
     return polkit.Result.NOT_HANDLED;

@@ -66,7 +66,13 @@ for ARQ in "$MODELOS"/central.d/*.desktop; do
 done
 # Papel de parede do domínio (AvisoTela) no login dos usuários do AD
 install -D -m 644 "$OVERLAY/etc/xdg/autostart/seduc-aviso-tela.desktop" "$RAIZ/etc/xdg/autostart/seduc-aviso-tela.desktop"
+# Winbind no boot: espera a rede e refaz a conexão com o domínio (login do AD)
+install -D -m 644 "$OVERLAY/etc/systemd/system/winbind.service.d/seduc-conexao.conf" \
+    "$RAIZ/etc/systemd/system/winbind.service.d/seduc-conexao.conf"
 install -D -m 644 "$MODELOS/seduc-logo.png" "$RAIZ/usr/share/pixmaps/seduc-logo.png"
+# Usuários do AD montam os discos internos e os USB sem a senha do administrador
+install -D -m 644 "$OVERLAY/usr/share/polkit-1/rules.d/60-seduc-ad.rules" \
+    "$RAIZ/usr/share/polkit-1/rules.d/60-seduc-ad.rules"
 install -D -m 644 "$OVERLAY/usr/share/polkit-1/actions/br.gov.ce.seduc.impressora-ad.policy" \
     "$RAIZ/usr/share/polkit-1/actions/br.gov.ce.seduc.impressora-ad.policy"
 install -D -m 644 "$MODELOS/seduc.menu" "$RAIZ/etc/xdg/menus/applications-merged/seduc.menu"
