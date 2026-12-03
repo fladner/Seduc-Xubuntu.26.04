@@ -6,6 +6,11 @@
     - Domínio (AD): os usuários do domínio montam, desbloqueiam e ejetam também os
       discos e partições internos do computador sem a senha do administrador, além
       de pendrive e HD externo; a regra (60-seduc-ad.rules) passa a ir no .deb do AD
+    - Domínio (AD): o grupo NST TAUS passa a ser administrador dos computadores no
+      domínio, com domain admins e astin_suporte (ad.conf). Os grupos administradores
+      agora têm sudo e também são aceitos nas janelas de senha do sistema (polkit),
+      com a própria senha; as máquinas já no domínio recebem pelo atualizador e pelo
+      .deb do AD (ingressar_ad.sh administradores)
     - seduc_setup.sh 1.7-12: versão em aberto
 
 ## 1.7-11 - 01/12/2026

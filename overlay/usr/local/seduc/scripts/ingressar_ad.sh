@@ -8,10 +8,11 @@
 # na linha de comando. Saída no formato do yad --progress.
 # Uso: ingressar_ad.sh entrar <usuario> <computador> [ou]
 #      ingressar_ad.sh sair   <usuario>
+#      ingressar_ad.sh administradores   (refaz sudo e polkit dos GRUPOS_ADMIN do ad.conf)
 
 set -uo pipefail
 
-SCRIPT_VERSION="1.7-9"
+SCRIPT_VERSION="1.7-12"
 
 #####################
 ## VARIABLE GLOBAL ##
@@ -20,6 +21,8 @@ AD_DIR="/usr/local/seduc/ad"
 LOG="/usr/local/seduc/logs/ingressar_ad.log"
 RELATORIO="/usr/local/seduc/logs/ingressar_ad.relatorio"
 SUDOERS="/etc/sudoers.d/seduc-ad"
+# Antes do 49-ubuntu-admin.rules (grupo sudo): os arquivos são lidos em ordem
+POLKIT_ADMIN="/etc/polkit-1/rules.d/49-seduc-ad-admin.rules"
 LIGHTDM="/etc/lightdm/lightdm.conf"
 TIMESYNC="/etc/systemd/timesyncd.conf.d/seduc-ad.conf"
 CHRONY_FONTE="/etc/chrony/sources.d/seduc-ad.sources"
@@ -33,6 +36,11 @@ PAPEL_DOMINIO="/usr/local/seduc/flags/papel-dominio"
 #########
 ## LOG ##
 #########
+# Refazer os administradores (atualizador, .deb) não apaga o log e o relatório do ingresso
+if [ "${1:-}" = administradores ]; then
+    LOG="/usr/local/seduc/logs/ingressar_ad-administradores.log"
+    RELATORIO="/usr/local/seduc/logs/ingressar_ad-administradores.relatorio"
+fi
 mkdir -p "$(dirname "$LOG")"
 [ -f "$LOG" ] && mv -f "$LOG" "$LOG.bak"
 exec 3>&1 >"$LOG" 2>&1
@@ -143,6 +151,46 @@ tela_login() {
     esac
 }
 
+# sudo e administrador do polkit (Discover, configurações do sistema, pkexec) para os
+# GRUPOS_ADMIN. O polkit pede a senha do próprio usuário: a lista de membros de um grupo
+# do AD não vem pelo winbind (sem enumerar), então a regra confere o grupo de quem pede.
+administradores() {
+    local G LISTA=""
+    {
+        echo "# Gerado pelo ingressar_ad.sh: grupos do AD SEDUC com sudo"
+        for G in "${GRUPOS_ADMIN[@]}"; do
+            echo "%${G// /\\ } ALL=(ALL:ALL) ALL"
+        done
+    } > "$SUDOERS.tmp"
+    if visudo -cf "$SUDOERS.tmp"; then
+        install -m 440 "$SUDOERS.tmp" "$SUDOERS"
+        relatorio "Administradores" "${GRUPOS_ADMIN[*]}"
+    else
+        relatorio "Administradores" "FALHA: sudoers inválido"
+    fi
+    rm -f "$SUDOERS.tmp"
+
+    for G in "${GRUPOS_ADMIN[@]}"; do
+        LISTA+="${LISTA:+, }\"${G//\"/}\""
+    done
+    mkdir -p "$(dirname "$POLKIT_ADMIN")"
+    cat > "$POLKIT_ADMIN.tmp" <<EOF_POLKIT
+// Gerado pelo ingressar_ad.sh: grupos do AD SEDUC administradores deste computador
+// (GRUPOS_ADMIN do /usr/local/seduc/ad/ad.conf). Pede a senha do próprio usuário.
+polkit.addAdminRule(function(action, subject) {
+    var grupos = [$LISTA];
+    for (var i = 0; i < grupos.length; i++) {
+        if (subject.isInGroup(grupos[i])) {
+            return ["unix-user:" + subject.user];
+        }
+    }
+    return null;
+});
+EOF_POLKIT
+    install -m 644 "$POLKIT_ADMIN.tmp" "$POLKIT_ADMIN"
+    rm -f "$POLKIT_ADMIN.tmp"
+}
+
 entrar() {
     local USUARIO="$1" OU="${2:-}" SENHA OPCOES=()
     IFS= read -r SENHA || true
@@ -194,20 +242,7 @@ entrar() {
     relatorio "Pastas do servidor" "montadas no login conforme os grupos do AD"
 
     progresso 80 "Liberando sudo para ${GRUPOS_ADMIN[*]}..."
-    local G
-    {
-        echo "# Gerado pelo ingressar_ad.sh: grupos do AD SEDUC com sudo"
-        for G in "${GRUPOS_ADMIN[@]}"; do
-            echo "%${G// /\\ } ALL=(ALL:ALL) ALL"
-        done
-    } > "$SUDOERS.tmp"
-    if visudo -cf "$SUDOERS.tmp"; then
-        install -m 440 "$SUDOERS.tmp" "$SUDOERS"
-        relatorio "Administradores" "${GRUPOS_ADMIN[*]}"
-    else
-        relatorio "Administradores" "FALHA: sudoers inválido"
-    fi
-    rm -f "$SUDOERS.tmp"
+    administradores
 
     progresso 85 "Ajustando a tela de login..."
     tela_login
@@ -238,7 +273,7 @@ sair() {
     DEBIAN_FRONTEND=noninteractive pam-auth-update --remove winbind libpam-mount
     nsswitch_winbind off
     systemctl disable --now winbind || true
-    rm -f "$SUDOERS" "$TIMESYNC" "$PAPEL_DOMINIO"
+    rm -f "$SUDOERS" "$POLKIT_ADMIN" "$TIMESYNC" "$PAPEL_DOMINIO"
     if [ -f "$CHRONY_FONTE" ]; then
         rm -f "$CHRONY_FONTE"
         chronyc reload sources || true
@@ -282,6 +317,13 @@ case "$ACAO" in
     sair)
         [[ $# -ge 2 ]] || falhar "Uso" "sair <usuario>"
         sair "$2"
+        ;;
+    administradores)
+        if grep -qiE '^[[:space:]]*security[[:space:]]*=[[:space:]]*ads' /etc/samba/smb.conf 2>/dev/null; then
+            administradores
+        else
+            relatorio "Administradores" "fora do domínio: nada a fazer"
+        fi
         ;;
     *)
         falhar "Uso" "ação inválida: $ACAO"

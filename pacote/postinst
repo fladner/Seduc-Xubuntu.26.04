@@ -44,6 +44,8 @@ case "$1" in
             # Já no domínio: no Kubuntu (SDDM), os usuários do AD que entrarem aqui passam a
             # aparecer na tela de login (só faz algo com o SDDM)
             "$SEDUC/scripts/lista_login_ad.sh" ligar || true
+            # sudo e administrador do polkit para os GRUPOS_ADMIN do ad.conf
+            "$SEDUC/scripts/ingressar_ad.sh" administradores >/dev/null 2>&1 || true
         fi
         ;;
 esac

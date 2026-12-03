@@ -747,6 +747,19 @@ aviso_tela_dominio() {
     fi
 }
 
+# sudo e administrador do polkit para os GRUPOS_ADMIN do ad.conf nas máquinas que já
+# estão no domínio (o ingresso só gerava o sudoers, e só com os grupos da época)
+administradores_dominio() {
+    local SCRIPT="$SEDUC_DIR/scripts/ingressar_ad.sh"
+    [ -x "$SCRIPT" ] || return 0
+    grep -qiE '^[[:space:]]*security[[:space:]]*=[[:space:]]*ads' /etc/samba/smb.conf 2>/dev/null || return 0
+    if "$SCRIPT" administradores >/dev/null 2>&1; then
+        log "Domínio: administradores do AD atualizados (sudo e polkit)"
+    else
+        log_error "Domínio: falha ao atualizar os administradores do AD"
+    fi
+}
+
 apply_patch_if_needed() {
 
     local FUNC_NAME="$1"
@@ -834,6 +847,8 @@ main() {
     apply_patch_if_needed winbind_sem_enumerar
     apply_patch_if_needed pam_mount_so_dominio
     apply_patch_if_needed aviso_tela_dominio
+    # Sempre: segue os GRUPOS_ADMIN do ad.conf a cada atualização (fora do domínio não faz nada)
+    administradores_dominio
 
     log "Script finalizado com sucesso."
 }
