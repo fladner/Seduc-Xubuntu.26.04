@@ -154,6 +154,11 @@ aplicar_overlay() {
         log "Removendo arquivo: $ARQ"
         rm -f "${ROOTFS:?}$ARQ"
     done < <(sed 's/#.*//; s/[[:space:]]//g; /^$/d' "$ARQUIVOS_REMOVER")
+
+    # Tema do Plymouth "aluno" da base: não é o padrão e estava incompleto (a lista
+    # acima só apaga arquivos)
+    log "Removendo o tema aluno do Plymouth"
+    rm -rf "${ROOTFS:?}/usr/share/plymouth/themes/aluno"
 }
 
 # Atalhos de programa que aparecem no menu (nome do .desktop)
@@ -395,6 +400,34 @@ compactar() {
     done
 }
 
+# Tela do boot da ISO (live e instalador) com o Plymouth da SEDUC. O casper/initrd é o
+# da ISO base sem nenhuma mudança, com um cpio a mais no fim: o kernel desempacota um
+# depois do outro, e o do fim traz o tema seduc (o mesmo do sistema instalado, que gera
+# o próprio initrd) e o plymouthd.conf com Theme=seduc, que vale mais que o
+# default.plymouth (xubuntu-logo) do initrd. Sem o tema no rootfs, fica o original.
+initrd_seduc() {
+    local TEMA="$ROOTFS/usr/share/plymouth/themes/seduc" EXTRA="$BUILD/initrd-seduc" TAM
+    log "Gerando casper/initrd com o Plymouth da SEDUC"
+    rm -f "$CASPER/initrd"
+    xorriso -osirrox on -indev "$ISO_BASE" -extract /casper/initrd "$CASPER/initrd" >/dev/null 2>&1
+    chmod 644 "$CASPER/initrd"
+    if [[ ! -f "$TEMA/seduc.plymouth" ]]; then
+        log "AVISO: sem o tema seduc em $TEMA: casper/initrd original"
+        return 0
+    fi
+    rm -rf "$EXTRA"
+    mkdir -p "$EXTRA/usr/share/plymouth/themes" "$EXTRA/etc/plymouth"
+    cp -a "$TEMA" "$EXTRA/usr/share/plymouth/themes/seduc"
+    printf '%s\n' "# SEDUC: tema do boot da ISO (build.sh)" "[Daemon]" "Theme=seduc" \
+        > "$EXTRA/etc/plymouth/plymouthd.conf"
+    # Cada cpio começa alinhado em 4 bytes; o kernel pula os zeros entre eles
+    TAM=$(stat -c %s "$CASPER/initrd")
+    head -c $(( (4 - TAM % 4) % 4 )) /dev/zero >> "$CASPER/initrd"
+    (cd "$EXTRA" && find . -mindepth 1 -printf '%P\n' | sort | cpio -o -H newc -R 0:0 --quiet) \
+        >> "$CASPER/initrd"
+    rm -rf "$EXTRA"
+}
+
 # Caminhos relativos dos arquivos em iso/
 lista_iso_arquivos() {
     [[ -d "$ISO_ARQUIVOS" ]] || return 0
@@ -404,7 +437,7 @@ lista_iso_arquivos() {
 atualizar_md5() {
     log "Atualizando md5sum.txt"
     local ARQ SOMA
-    for ARQ in minimal.squashfs minimal.manifest minimal.manifest.full minimal.size install-sources.yaml; do
+    for ARQ in minimal.squashfs minimal.manifest minimal.manifest.full minimal.size install-sources.yaml initrd; do
         SOMA=$(md5sum "$CASPER/$ARQ" | cut -d' ' -f1)
         sed -i "s|^[0-9a-f]\{32\}  \./casper/$ARQ\$|$SOMA  ./casper/$ARQ|" "$BUILD/md5sum.txt"
     done
@@ -419,7 +452,7 @@ atualizar_md5() {
 gerar_iso() {
     log "Gerando $ISO_NOVA"
     local MAPS=() ARQ
-    for ARQ in minimal.squashfs minimal.manifest minimal.manifest.full minimal.size install-sources.yaml; do
+    for ARQ in minimal.squashfs minimal.manifest minimal.manifest.full minimal.size install-sources.yaml initrd; do
         MAPS+=(-map "$CASPER/$ARQ" "/casper/$ARQ")
     done
     while IFS= read -r ARQ; do
@@ -457,5 +490,6 @@ else
     instalar_pacotes
 fi
 gerar_casper
+initrd_seduc
 atualizar_md5
 gerar_iso
