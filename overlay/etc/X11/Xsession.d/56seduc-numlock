@@ -1,0 +1,3 @@
+# SEDUC: NumLock ligado nos desktops e desligado nos notebooks no início da sessão
+# (depois do 55numlockx do Xubuntu, que liga também em notebook com teclado USB)
+[ -x /usr/local/seduc/scripts/numlock.sh ] && /usr/local/seduc/scripts/numlock.sh || true

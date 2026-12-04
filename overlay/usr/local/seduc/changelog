@@ -19,6 +19,20 @@
       inteira (~/.local/.netlogon): o papel de parede do domínio baixa a imagem só no
       login (smbclient com o ticket Kerberos) e guarda a cópia local; as máquinas já
       no domínio deixam de montá-la pelo atualizador e pelo .deb do AD
+    - NumLock: começa ligado nos desktops e desligado nos notebooks, pelo tipo de
+      gabinete da BIOS (numlock.sh), na tela de login e no início da sessão. Antes o
+      Xubuntu ligava também nos notebooks com teclado ou receptor USB, e o XFCE
+      repetia o estado em que o usuário tinha saído da sessão anterior
+    - Plymouth: o tema "aluno" que vinha na base sai do sistema; não era o padrão
+      e estava incompleto (o da SEDUC continua)
+    - Central do Suporte: nova página "Programas do laboratório", que instala sob
+      pedido da escola, por categoria, os programas do script dos laboratórios
+      (VS Code, Eclipse, NetBeans, PyCharm, Java, VisuAlg, Flutter, Android Studio,
+      XAMPP, Postman, PostgreSQL, brModelo, Nmap, Arduino, Blender, máquinas
+      virtuais...). A lista é o programas/catalogo.conf: um programa novo é uma
+      linha. Downloads conferidos por sha256; XAMPP como serviço e htdocs em que cada
+      aluno só mexe nos próprios arquivos; grupos do Arduino, do emulador e das
+      máquinas virtuais para todos os usuários, inclusive os do AD (pam_group)
     - seduc_setup.sh 1.7-12: versão em aberto
 
 ## 1.7-11 - 01/12/2026

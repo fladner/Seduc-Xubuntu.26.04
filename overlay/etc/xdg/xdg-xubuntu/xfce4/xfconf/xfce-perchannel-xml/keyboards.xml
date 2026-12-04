@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<channel name="keyboards" version="1.0">
+  <property name="Default" type="empty">
+    <!-- SEDUC: o NumLock do início vem do tipo de computador (numlock.sh), não do
+         estado em que o usuário saiu da sessão anterior -->
+    <property name="RestoreNumlock" type="bool" value="false"/>
+  </property>
+</channel>

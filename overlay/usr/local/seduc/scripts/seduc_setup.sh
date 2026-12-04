@@ -761,6 +761,26 @@ aviso_tela_sem_montagem() {
     fi
 }
 
+# Tema do Plymouth "aluno" que veio na base (1.7-12): não é o padrão e estava
+# incompleto. Fica se for o tema em uso, para o boot não perder a tela.
+remover_tema_aluno() {
+
+    local TEMA="/usr/share/plymouth/themes/aluno"
+
+    if [ ! -d "$TEMA" ]; then
+        log "Plymouth: tema aluno já removido"
+        return 0
+    fi
+    if readlink -f /usr/share/plymouth/themes/default.plymouth 2>/dev/null | grep -q '/themes/aluno/' ||
+       grep -qE '^[[:space:]]*Theme[[:space:]]*=[[:space:]]*aluno[[:space:]]*$' /etc/plymouth/plymouthd.conf 2>/dev/null; then
+        log "Plymouth: o tema aluno está em uso; não removido"
+        return 0
+    fi
+    update-alternatives --remove default.plymouth "$TEMA/aluno.plymouth" >/dev/null 2>&1 || true
+    rm -rf "$TEMA"
+    log "Plymouth: tema aluno removido"
+}
+
 # sudo e administrador do polkit para os GRUPOS_ADMIN do ad.conf nas máquinas que já
 # estão no domínio (o ingresso só gerava o sudoers, e só com os grupos da época)
 administradores_dominio() {
@@ -867,6 +887,7 @@ main() {
     apply_patch_if_needed pam_mount_so_dominio
     apply_patch_if_needed aviso_tela_dominio
     apply_patch_if_needed aviso_tela_sem_montagem
+    apply_patch_if_needed remover_tema_aluno
     # Sempre: segue os GRUPOS_ADMIN do ad.conf a cada atualização (fora do domínio não faz nada)
     administradores_dominio
 

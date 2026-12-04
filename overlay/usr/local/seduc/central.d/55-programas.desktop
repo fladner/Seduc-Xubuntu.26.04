@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Programas do laboratório
+Comment=Instala programas para os laboratórios (programação, banco de dados, redes, Arduino, 3D...)
+Icon=system-software-install
+Terminal=false
+X-SEDUC-Acesso=todos
+TryExec=/usr/local/seduc/scripts/instalar_programas.sh
+X-SEDUC-Bash=programas
