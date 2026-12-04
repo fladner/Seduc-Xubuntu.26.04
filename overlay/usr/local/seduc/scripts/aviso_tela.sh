@@ -1,21 +1,22 @@
 #!/usr/bin/env bash
 
 # Papel de parede do domínio (AvisoTela), como no Windows da SEDUC: no login de um
-# usuário do AD, a imagem de \\sedsrv2012\AvisoTela (montada pelo pam_mount em
-# ~/.local/.netlogon) vira o papel de parede, esticada no tamanho da tela. Uma cópia
-# local fica em ~/.local/share/seduc para o login fora da rede.
+# usuário do AD, a imagem de \\sedsrv2012\AvisoTela vira o papel de parede, esticada
+# no tamanho da tela. A pasta não fica montada: a imagem é baixada só neste momento
+# (smbclient com o ticket Kerberos do login) para ~/.local/share/seduc, que também
+# serve de cópia para o login fora da rede.
 # XFCE (Xubuntu SEDUC), KDE Plasma (Kubuntu) e GNOME (Ubuntu), pelo autostart.
 # Uso: aviso_tela.sh   (sessão do próprio usuário)
 
 # Sem "set -e": no login, um erro aqui não pode atrapalhar a sessão.
 set -uo pipefail
 
-SCRIPT_VERSION="1.7-9"
+SCRIPT_VERSION="1.7-12"
 
 #####################
 ## VARIABLE GLOBAL ##
 #####################
-PASTA="$HOME/.local/.netlogon"
+SERVIDOR="//sedsrv2012.seduc.ce.gov.br/AvisoTela"
 LOCAL="${XDG_DATA_HOME:-$HOME/.local/share}/seduc"
 LOG="${XDG_CACHE_HOME:-$HOME/.cache}/seduc-aviso-tela.log"
 # Faixa do idmap do smb.conf do ingresso (usuários do AD)
@@ -29,12 +30,25 @@ ESTILO_XFCE=3
 ###############
 log() { echo "$(date '+%F %T') - $*" >> "$LOG"; }
 
-# Imagem do servidor: o JPG e, sem ele, o BMP (nomes como no Windows)
-imagem_servidor() {
-    local NOME
-    for NOME in AvisoTela.jpg AvisoTela.JPG AvisoTela.jpeg AvisoTela.png AvisoTela.bmp AvisoTela.BMP; do
-        [ -r "$PASTA/$NOME" ] && { echo "$PASTA/$NOME"; return 0; }
+# Baixa a imagem do servidor para um arquivo temporário: o JPG e, sem ele, o BMP (nomes
+# como no Windows). Uma listagem acha o nome; fora da rede falha de uma vez só.
+# Devolve o caminho baixado.
+baixar_servidor() {
+    local LISTA NOME="" N TMP
+    LISTA=$(timeout 20 smbclient "$SERVIDOR" --use-kerberos=required -c 'ls AvisoTela.*' 2>/dev/null) || return 1
+    for N in jpg jpeg png bmp; do
+        NOME=$(awk -v n="avisotela.$N" 'tolower($1) == n {print $1; exit}' <<< "$LISTA")
+        [ -n "$NOME" ] && break
     done
+    [ -n "$NOME" ] || return 1
+    TMP=$(mktemp -d "$LOCAL/.baixando.XXXXXX") || return 1
+    timeout 30 smbclient "$SERVIDOR" --use-kerberos=required \
+        -c "get \"$NOME\" \"$TMP/$NOME\"" >/dev/null 2>&1
+    if [ -s "$TMP/$NOME" ]; then
+        echo "$TMP/$NOME"
+        return 0
+    fi
+    rm -rf "$TMP"
     return 1
 }
 
@@ -46,7 +60,9 @@ copiar_local() {
     mkdir -p "$LOCAL"
     if ! cmp -s "$ORIGEM" "$DESTINO"; then
         cp -f "$ORIGEM" "$DESTINO.tmp" && mv -f "$DESTINO.tmp" "$DESTINO" || return 1
-        log "Imagem atualizada de $ORIGEM"
+        # Outra extensão de antes (o servidor trocou JPG por BMP, por exemplo)
+        find "$LOCAL" -maxdepth 1 -name 'aviso-tela.*' ! -name "${DESTINO##*/}" -delete
+        log "Imagem atualizada de $SERVIDOR/${ORIGEM##*/}"
     fi
     echo "$DESTINO"
 }
@@ -92,14 +108,18 @@ mkdir -p "$(dirname "$LOG")"
 [ -f "$LOG" ] && [ "$(stat -c %s "$LOG")" -gt 200000 ] && mv -f "$LOG" "$LOG.1"
 log "===== versão $SCRIPT_VERSION ($USER, ${XDG_CURRENT_DESKTOP:-?})"
 
-# O pam_mount monta no login; espera um pouco se o servidor demorar
-for I in $(seq 1 15); do
-    ORIGEM=$(imagem_servidor) && break
-    sleep 1
+mkdir -p "$LOCAL"
+# Ponto de montagem vazio do pam_mount de antes da 1.7-12 (rmdir não apaga com conteúdo)
+rmdir "$HOME/.local/.netlogon" 2>/dev/null
+# A rede ou o ticket do login podem demorar um pouco
+for I in 1 2 3; do
+    ORIGEM=$(baixar_servidor) && break
+    sleep 5
 done
 
 if [ -n "${ORIGEM:-}" ]; then
     IMG=$(copiar_local "$ORIGEM") || IMG=""
+    rm -rf "$(dirname "$ORIGEM")"
 fi
 # Fora da rede: a última cópia
 if [ -z "${IMG:-}" ]; then

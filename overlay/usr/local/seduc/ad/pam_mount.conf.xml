@@ -10,7 +10,6 @@
 <volume options="uid=%(USER),dir_mode=0755,file_mode=0755,nosuid,nodev,nounix,nobrl,iocharset=utf8" uid="1000000-19999999" mountpoint="/mnt/sige" server="fileserver.seduc.ce.gov.br" path="sige" fstype="cifs" />
 <volume options="uid=%(USER),dir_mode=0755,file_mode=0755,nosuid,nodev,nounix,nobrl,iocharset=utf8,noserverino" uid="1000000-19999999" mountpoint="/mnt/sige5" server="fileserver.seduc.ce.gov.br" path="Sige5" fstype="cifs" />
 <volume options="uid=%(USER),dir_mode=0755,file_mode=0755,nosuid,nodev,nounix,nobrl,iocharset=utf8" uid="1000000-19999999" mountpoint="/home/%(USER)/Área de Trabalho/Temporario (X:)" server="fileserver.seduc.ce.gov.br" path="Temporario" fstype="cifs" />
-<volume options="uid=%(USER),dir_mode=0755,file_mode=0755,nosuid,nodev,nounix,nobrl,iocharset=utf8" uid="1000000-19999999" mountpoint="/home/%(USER)/.local/.netlogon" server="sedsrv2012.seduc.ce.gov.br" path="AvisoTela" fstype="cifs" /> 
 
 <!--#### ASTIN ####-->
 <volume options="dir_mode=0755,file_mode=0755,nosuid,nodev,nounix,nobrl,iocharset=utf8" mountpoint="/home/%(USER)/Área de Trabalho/Informatica (G:)" server="sedsrv1047.seduc.ce.gov.br" path="astin$" fstype="cifs"> <or> <sgrp>astin_desenvolvimento</sgrp> <or> <sgrp>astin_aquisicoes</sgrp> <or> <sgrp>astin_suporte</sgrp> <or> <sgrp>astin_recepcao</sgrp> <or> <sgrp>astin_atendimento</sgrp> <or> <sgrp>astin_manutencao</sgrp> </or> </or> </or> </or> </or> </or> </volume>

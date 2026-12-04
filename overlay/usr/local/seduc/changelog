@@ -15,6 +15,10 @@
       arquivos do /etc/skel (.bashrc, .profile: terminal sem as cores): o pam_mount
       criava a pasta antes do pam_mkhomedir. Agora o pam_mkhomedir roda antes, e
       quem já tinha entrado recebe os arquivos do bash que faltam (atualizador e .deb)
+    - Domínio (AD): a pasta AvisoTela do servidor não fica mais montada a sessão
+      inteira (~/.local/.netlogon): o papel de parede do domínio baixa a imagem só no
+      login (smbclient com o ticket Kerberos) e guarda a cópia local; as máquinas já
+      no domínio deixam de montá-la pelo atualizador e pelo .deb do AD
     - seduc_setup.sh 1.7-12: versão em aberto
 
 ## 1.7-11 - 01/12/2026

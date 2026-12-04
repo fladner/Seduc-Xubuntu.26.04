@@ -747,6 +747,20 @@ aviso_tela_dominio() {
     fi
 }
 
+# Máquinas já no domínio (1.7-12): a pasta AvisoTela ficava montada a sessão inteira
+# em ~/.local/.netlogon; agora o aviso_tela.sh só baixa a imagem no login
+aviso_tela_sem_montagem() {
+
+    local CONF="/etc/security/pam_mount.conf.xml"
+
+    if grep -q '\.local/\.netlogon' "$CONF" 2>/dev/null; then
+        sed -i '/\.local\/\.netlogon/d' "$CONF"
+        log "pam_mount: AvisoTela não é mais montada (baixada no login)"
+    else
+        log "pam_mount: AvisoTela já sem montagem"
+    fi
+}
+
 # sudo e administrador do polkit para os GRUPOS_ADMIN do ad.conf nas máquinas que já
 # estão no domínio (o ingresso só gerava o sudoers, e só com os grupos da época)
 administradores_dominio() {
@@ -852,6 +866,7 @@ main() {
     apply_patch_if_needed winbind_sem_enumerar
     apply_patch_if_needed pam_mount_so_dominio
     apply_patch_if_needed aviso_tela_dominio
+    apply_patch_if_needed aviso_tela_sem_montagem
     # Sempre: segue os GRUPOS_ADMIN do ad.conf a cada atualização (fora do domínio não faz nada)
     administradores_dominio
 

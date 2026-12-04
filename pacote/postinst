@@ -36,6 +36,9 @@ case "$1" in
             sed -i 's|server="sedsrv1037.seduc.ce.gov.br" path="netlogon\\AvisoTela"|server="sedsrv2012.seduc.ce.gov.br" path="AvisoTela"|' /etc/security/pam_mount.conf.xml
         fi
 
+        # A pasta AvisoTela não fica mais montada: o aviso_tela.sh baixa a imagem no login
+        sed -i '/\.local\/\.netlogon/d' /etc/security/pam_mount.conf.xml 2>/dev/null || true
+
         if ! grep -qiE '^[[:space:]]*security[[:space:]]*=[[:space:]]*ads' /etc/samba/smb.conf 2>/dev/null; then
             systemctl disable --now winbind.service 2>/dev/null || true
             DEBIAN_FRONTEND=noninteractive pam-auth-update --remove winbind libpam-mount || true
