@@ -18,8 +18,21 @@ set -euo pipefail
 ## VARIABLE GLOBAL ##
 #####################
 PROJETO="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
-ISO_BASE="${1:-$PROJETO/base/xubuntu-seduc-26.04-v1.3-1-amd64.iso}"
 VERSAO="${2:-$(cat "$PROJETO/overlay/usr/local/seduc/version")}"
+
+# Base: a ISO compilada mais nova em out/ (outra versão que não a desta compilação);
+# sem nenhuma, a base/xubuntu-seduc-26.04-v1.3-1-amd64.iso
+iso_base_padrao() {
+    local MAIS_NOVA
+    MAIS_NOVA=$(find "$PROJETO/out" -maxdepth 1 -name 'xubuntu-seduc-26.04-v*-amd64.iso' \
+        ! -name "xubuntu-seduc-26.04-v${VERSAO}-amd64.iso" -printf '%f\n' 2>/dev/null | sort -V | tail -1)
+    if [[ -n "$MAIS_NOVA" ]]; then
+        echo "$PROJETO/out/$MAIS_NOVA"
+    else
+        echo "$PROJETO/base/xubuntu-seduc-26.04-v1.3-1-amd64.iso"
+    fi
+}
+ISO_BASE="${1:-$(iso_base_padrao)}"
 
 OVERLAY="$PROJETO/overlay"
 PACOTES="$PROJETO/config/pacotes-instalar.txt"
@@ -413,6 +426,11 @@ initrd_seduc() {
     chmod 644 "$CASPER/initrd"
     if [[ ! -f "$TEMA/seduc.plymouth" ]]; then
         log "AVISO: sem o tema seduc em $TEMA: casper/initrd original"
+        return 0
+    fi
+    # Base já compilada com esta etapa: o cpio do tema já está no fim
+    if tail -c 2000000 "$CASPER/initrd" | grep -aq '^Theme=seduc$'; then
+        log "casper/initrd da base já tem o Plymouth da SEDUC"
         return 0
     fi
     rm -rf "$EXTRA"

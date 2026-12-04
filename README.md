@@ -42,8 +42,9 @@ na Central) e o log em `/usr/local/seduc/logs/atualizacao_automatica.log`.
 sudo ./build.sh [ISO_BASE] [VERSAO]
 ```
 
-A ISO sai em `out/`, com o `.sha256` ao lado. Por padrão a base é
-`base/xubuntu-seduc-26.04-v1.3-1-amd64.iso` (a pasta `base/` fica fora do Git).
+A ISO sai em `out/`, com o `.sha256` ao lado. Por padrão a base é a ISO mais nova
+já compilada em `out/` (de outra versão); sem nenhuma, a
+`base/xubuntu-seduc-26.04-v1.3-1-amd64.iso` (as pastas `out/` e `base/` ficam fora do Git).
 
 ## Publicar uma versão nova do seduc_setup.sh
 
