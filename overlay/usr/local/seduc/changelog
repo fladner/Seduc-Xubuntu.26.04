@@ -1,3 +1,17 @@
+## 1.7-13 - 11/12/2026
+    - Instalador de Tokens: o Assinador SERPRO passa para a 4.6.1; a 4.6.0 saiu
+      do servidor do SERPRO e a instalação dele falhava
+    - Instalador de Tokens: driver do Safenet eToken 5100 trocado pelo SAC 10.9.6885
+      da GlobalSign, feito para o Ubuntu 24.04 (era o 10.9.4723 do Ubuntu 22.04)
+    - Instalador de Tokens: driver do StarSign CUT S (SafeSign da GD) trocado pela
+      4.8.0.0, feita para o Ubuntu 26.04 (era a 4.4.0.0 do Ubuntu 24.04)
+    - Instalador de Tokens: os drivers baixados vêm dos sites da GlobalSign e da GD,
+      não mais de cópias no Dropbox
+    - Instalador de Tokens: Oracle Java 8 atualizado para o 8u513 (era o 8u441)
+    - Instalador de Tokens: módulo nativo da extensão BRy atualizado para o 2.12.6
+      (era o 2.11.10)
+    - seduc_setup.sh 1.7-13: versão para levar o Instalador de Tokens novo às máquinas
+
 ## 1.7-12 - 03/12/2026
     - Domínio (AD): o login dos usuários do domínio falhava depois de reiniciar
       ("conta não existe"): o winbind subia antes da rede e não refazia a conexão

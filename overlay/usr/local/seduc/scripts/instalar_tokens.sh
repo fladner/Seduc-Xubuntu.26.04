@@ -10,7 +10,7 @@
 
 set -uo pipefail
 
-SCRIPT_VERSION="1.6-4"
+SCRIPT_VERSION="1.7-13"
 
 #####################
 ## VARIABLE GLOBAL ##
@@ -25,27 +25,27 @@ FIREFOX_EXT_DIR="/usr/share/firefox/distribution/extensions"
 FIREFOX_POLICY="/etc/firefox/policies/policies.json"
 CHROME_POLICY="/etc/opt/chrome/policies/managed/extensions.json"
 
-# Arquivo local (na ISO) e link de reserva, os mesmos do instalador_drivers_token.sh
+# Arquivo local (na ISO) e link de reserva, nos sites da GlobalSign, da GD e dos fabricantes
 declare -A ARQUIVO=(
-    [safenet]="safenetauthenticationclient_10.9.4723_amd64.deb"
+    [safenet]="safenetauthenticationclient_10.9.6885_amd64.deb"
     [cryptoid]="CryptoIDEUserTools-1.0.1.amd64.deb CryptoIDEAdminTools-1.0.1.amd64.deb"
-    [starsign]="safesign-ic-standard-4.4.0.0-ub2404-amd64.deb"
+    [starsign]="safesign-ic-standard-4.8.0.0-ub2604-amd64.deb"
     [logus]="assinador_digital_linux_com_jre.tar.gz"
     [logus_icone]="Logus.png"
-    [bry_deb]="bry-ExtensionModule.deb"
+    [bry_deb]="bry-ExtensionModule-2.12.6.deb"
     [bry_xpi]="bry-assinatura-digital.xpi"
-    [serpro]="Assinador-Serpro-4.6.0-Linux-x86_64.bin"
+    [serpro]="Assinador-Serpro-4.6.1-Linux-x86_64.bin"
 )
 declare -A LINK=(
-    [safenet]="https://www.dropbox.com/scl/fi/lo8akie944v65y9xonuww/Linux_SAC_10.9_GA.zip?rlkey=yrzxks3yi5on57254g05sykqt&st=sdfnl5ap&dl=1"
+    [safenet]="https://www.globalsign.com/en/safenet-drivers/USB/10.9/GlobalSign-SAC-Linux-Ubuntu-24.04.4-v10.9.zip"
     [cryptoid]="https://www.dropbox.com/scl/fi/ed1tfa9fddbvt0vzvhdbq/CryptoID_Drivers_Linux.zip?rlkey=r8ubzlt5kxppouas2yqnmarrq&st=d00m0sqa&dl=1"
-    [starsign]="https://www.dropbox.com/scl/fi/o9blc2g60v107e7z4zdl5/safesign-ic-standard-linux-ub2404-4-4-0-0-aet-000.zip?rlkey=lir7lbixcqbdoxygt3s8a1xxd&st=0bxhbpnj&dl=1"
+    [starsign]="https://safesign.gdamericadosul.com.br/content/SafeSign%20IC%20Standard%20Linux%20ub2604%204.8.0.0-AET.000.zip"
     [logus]="https://nextcloud.logusinfo.com.br/public.php/dav/files/AeK9dTm4MjPJMq7/assinador_digital_linux_com_jre.tar.gz"
     [logus_icone]="https://www.logusinfo.com.br/wp-content/uploads/2016/07/Logo800-300x300.png"
     [bry_deb]="https://www.bry.com.br/downloads/extension/v2/linux/ExtensionModule.deb"
     [bry_xpi]="https://www.bry.com.br/downloads/extension/firefox/assinatura_digital_bry.xpi"
-    [java8]="https://javadl.oracle.com/webapps/download/AutoDL?BundleId=251646_7ed26d28139143f38c58992680c214a5"
-    [serpro]="https://artefatos-assinador.serpro.gov.br/downloads/4.6.0/Assinador-Serpro-4.6.0-Linux-x86_64.bin"
+    [java8]="https://javadl.oracle.com/webapps/download/AutoDL?BundleId=254195_0d75e87f2be44001b911a40e63560df4"
+    [serpro]="https://artefatos-assinador.serpro.gov.br/downloads/4.6.1/Assinador-Serpro-4.6.1-Linux-x86_64.bin"
 )
 BRY_CHROME="mbpaklahifpfndjiefdfjhmkefppocfm;https://clients2.google.com/service/update2/crx"
 
@@ -113,8 +113,8 @@ obter_debs_token() {
     wget -q --tries=2 --timeout=30 -O "$TEMP_DIR/driver.zip" "${LINK[$TOKEN]}" || return 1
     case "$TOKEN" in
         safenet)
-            unzip -o -j "$TEMP_DIR/driver.zip" \
-                "SAC_10.9 GA/Installation/Standard/Ubuntu-2204/*.deb" -d "$TEMP_DIR" ;;
+            # Pacote da GlobalSign para o Ubuntu 24.04: só o da versão Standard (com a interface)
+            unzip -o -j "$TEMP_DIR/driver.zip" '*Standard/*safenetauthenticationclient_*.deb' -d "$TEMP_DIR" ;;
         *)
             unzip -o -j "$TEMP_DIR/driver.zip" '*.deb' -d "$TEMP_DIR" ;;
     esac
