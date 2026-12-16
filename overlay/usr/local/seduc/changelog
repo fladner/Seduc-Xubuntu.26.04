@@ -1,4 +1,4 @@
-## 1.8-0 - 14/12/2026
+## 1.8-0 - 16/12/2026
     - Ambientes: novo ambiente Outros (sigla OUT) nas escolas; o ambientes.conf passa
       a ser a lista única de ambientes da imagem, do VDE-CE e do GCE
     - Boas-vindas: em Outros, a Central pede a descrição do local (texto livre), gravada
@@ -33,6 +33,7 @@
       neste dispositivo" (políticas LocalNetworkAccess e LocalNetworkAccessAllowedForUrls)
     - Central do Suporte: as páginas em bash mostravam códigos estranhos no lugar dos
       sinais < e > e das aspas (efeito do bash 5.2 em diante); voltaram a aparecer certos
+    - seduc_setup.sh 1.8-0
 
 ## 1.7-13 - 11/12/2026
     - Instalador de Tokens: o Assinador SERPRO passa para a 4.6.1; a 4.6.0 saiu
