@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Módulo de segurança do Banco do Brasil (SEDUC)
+Comment=Prepara os navegadores e inicia o Warsaw do usuário (warsaw_usuario.sh)
+Exec=/usr/local/seduc/scripts/warsaw_usuario.sh
+TryExec=/usr/local/bin/warsaw/core
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

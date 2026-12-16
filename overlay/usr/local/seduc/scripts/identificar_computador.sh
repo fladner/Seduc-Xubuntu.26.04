@@ -3,16 +3,21 @@
 # Define o nome do computador pela escola (INEP) ou CREDE, pelo ambiente e pelo serial,
 # e grava a identificação em /usr/local/seduc/identificacao.conf (base para enviar
 # atualizações por escola e ambiente).
-#   Escola: <INEP>-<AMBIENTE>-<4 últimos do serial>   ex.: 23012345-LMAT-1234
-#   CREDE:  CR<nn>-<AMBIENTE>-<4 últimos do serial>    ex.: CR05-INF-1234
-# Se outra máquina da rede já responde por esse nome (DNS, NetBIOS ou mDNS), usa mais
-# dígitos do serial (5, 6...). Chamado como root pelo criar_usuarios.sh.
-# Uso: identificar_computador.sh escola <INEP> <AMBIENTE> [nome da escola]
-#      identificar_computador.sh crede <número> <AMBIENTE>
+# Sem hífens e com até 15 caracteres (limite do NetBIOS no Windows); o VDE-CE e o GCE
+# geram o nome com a mesma regra:
+#   Escola: <INEP><AMBIENTE><4 últimos do serial>   ex.: 23012345LEI1234
+#   CREDE:  CR<nn><AMBIENTE><4 últimos do serial>    ex.: CR05INF1234
+# Se outra máquina da rede já responde por esse nome (DNS, NetBIOS ou mDNS), usa outros
+# 4 caracteres seguidos do serial, andando para a esquerda (ex.: ABC12345 dá 2345,
+# 1234, C123...); com todos em uso, os 3 últimos e um dígito de 2 a 9 (2342...2349). Chamado como root pelo criar_usuarios.sh.
+# Uso: identificar_computador.sh escola <INEP> <AMBIENTE> [nome da escola] [descrição]
+#      identificar_computador.sh crede <número> <AMBIENTE> [""] [descrição]
+# A descrição (texto livre) só vale no ambiente OUT (Outros): diz que local é esse.
+# Vai para AMBIENTE_DESCRICAO; o nome do computador continua com a sigla OUT.
 
 set -euo pipefail
 
-SCRIPT_VERSION="1.5-2"
+SCRIPT_VERSION="1.8-0"
 
 #####################
 ## VARIABLE GLOBAL ##
@@ -21,7 +26,8 @@ SEDUC_DIR="/usr/local/seduc"
 AMBIENTES="$SEDUC_DIR/ambientes.conf"
 CONF="$SEDUC_DIR/identificacao.conf"
 DMI_DIR="/sys/class/dmi/id"
-DIGITOS_MIN=4
+DIGITOS=4
+NOME_MAX=15
 
 ###############
 ## FUNCTIONS ##
@@ -72,27 +78,36 @@ nome_em_uso() {
     return 1
 }
 
-# Primeiro nome livre: 4 últimos dígitos do serial, depois 5, 6...; com o serial
-# inteiro em uso, acrescenta -2, -3...
+# Primeiro nome livre: os 4 últimos caracteres do serial; em uso, outros 4 seguidos,
+# andando para a esquerda; depois os 3 últimos e um dígito de 2 a 9. Até 15 caracteres.
 escolher_nome() {
-    local BASE="$1" SERIAL="$2" N NOME I
-    NOME="$BASE-$SERIAL"
-    for (( N=DIGITOS_MIN; N<=${#SERIAL}; N++ )); do
-        NOME="$BASE-${SERIAL: -$N}"
-        nome_em_uso "$NOME" >&2 || { echo "$NOME"; return 0; }
-    done
-    if (( ${#SERIAL} < DIGITOS_MIN )); then
-        nome_em_uso "$NOME" >&2 || { echo "$NOME"; return 0; }
+    local BASE="$1" SERIAL="$2" N NOME I FIM
+    local -a CANDIDATOS=() VISTOS=()
+    if (( ${#SERIAL} <= DIGITOS )); then
+        CANDIDATOS+=("$SERIAL")
+    else
+        for (( I=${#SERIAL}-DIGITOS; I>=0; I-- )); do
+            CANDIDATOS+=("${SERIAL:I:DIGITOS}")
+        done
     fi
-    for I in 2 3 4 5 6 7 8 9; do
-        nome_em_uso "$NOME-$I" >&2 || { echo "$NOME-$I"; return 0; }
+    FIM="${SERIAL: -$(( DIGITOS - 1 ))}"
+    (( ${#SERIAL} < DIGITOS )) && FIM="$SERIAL"
+    for N in 2 3 4 5 6 7 8 9; do
+        CANDIDATOS+=("$FIM$N")
+    done
+    for N in "${CANDIDATOS[@]}"; do
+        NOME="$BASE$N"
+        (( ${#NOME} <= NOME_MAX )) || continue
+        [[ " ${VISTOS[*]} " == *" $NOME "* ]] && continue
+        VISTOS+=("$NOME")
+        nome_em_uso "$NOME" >&2 || { echo "$NOME"; return 0; }
     done
     return 1
 }
 
 # Valor seguro para o arquivo de configuração (lido com "source" por outros scripts)
 limpar() {
-    printf '%s' "$1" | tr -d '"$`\\\n\r' | cut -c1-120
+    printf '%s' "$1" | tr -d '"$`\\|\n\r' | cut -c1-120
 }
 
 aplicar_nome() {
@@ -116,6 +131,7 @@ gravar_conf() {
         echo "CREDE=\"$CREDE\""
         echo "AMBIENTE=\"$SIGLA\""
         echo "AMBIENTE_NOME=\"$(limpar "$AMBIENTE_NOME")\""
+        echo "AMBIENTE_DESCRICAO=\"$(limpar "$DESCRICAO")\""
         echo "SERIAL=\"$SERIAL\""
         echo "COMPUTADOR=\"$NOME\""
         echo "DATA=\"$(date '+%d/%m/%Y %H:%M')\""
@@ -125,7 +141,7 @@ gravar_conf() {
 }
 
 main() {
-    TIPO="${1:-}"; CODIGO="${2:-}"; SIGLA="${3:-}"; ESCOLA="${4:-}"
+    TIPO="${1:-}"; CODIGO="${2:-}"; SIGLA="${3:-}"; ESCOLA="${4:-}"; DESCRICAO="${5:-}"
     INEP=""; CREDE=""
     echo "Identificação pedida: $TIPO $CODIGO $SIGLA ${ESCOLA:+($ESCOLA)}"
 
@@ -141,10 +157,12 @@ main() {
             echo "Tipo inválido: $TIPO (escola ou crede)"; return 1 ;;
     esac
     AMBIENTE_NOME=$(nome_ambiente "$TIPO" "$SIGLA") || { echo "Ambiente inválido para $TIPO: $SIGLA"; return 1; }
+    [[ "$SIGLA" == "OUT" ]] || DESCRICAO=""
+    [[ -n "$DESCRICAO" ]] && echo "Descrição do local: $DESCRICAO"
 
     SERIAL=$(get_serial) || { echo "Sem serial nem placa de rede para o nome"; return 1; }
     echo "Serial: $SERIAL"
-    NOME=$(escolher_nome "$BASE-$SIGLA" "$SERIAL") || { echo "Nenhum nome livre para $BASE-$SIGLA"; return 1; }
+    NOME=$(escolher_nome "$BASE$SIGLA" "$SERIAL") || { echo "Nenhum nome livre para $BASE$SIGLA"; return 1; }
     echo "Nome do computador: $NOME"
 
     aplicar_nome "$NOME"

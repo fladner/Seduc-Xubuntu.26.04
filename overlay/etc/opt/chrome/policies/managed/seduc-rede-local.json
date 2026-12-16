@@ -1,0 +1,10 @@
+{
+  "LocalNetworkAccessAllowedForUrls": [
+    "https://[*.]bb.com.br",
+    "https://[*.]caixa.gov.br"
+  ],
+  "LoopbackNetworkAllowedForUrls": [
+    "https://[*.]bb.com.br",
+    "https://[*.]caixa.gov.br"
+  ]
+}

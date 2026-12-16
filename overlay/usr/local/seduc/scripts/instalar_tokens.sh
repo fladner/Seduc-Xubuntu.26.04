@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Parte root do painel de tokens (painel_tokens.sh), chamada via pkexec.
-# Baseado no instalador_drivers_token.sh (Carlos Renê P. Júnior - CREDE 16).
+# Baseado no instalador_drivers_token.sh da CREDE 16.
 # Usa os instaladores de /usr/local/seduc/instaladores (vêm na ISO) e só
 # baixa da internet o que não estiver lá (Java 8 e Assinador SERPRO sempre).
 # Saída no formato do yad --progress: "<porcentagem>" e "# <texto>".

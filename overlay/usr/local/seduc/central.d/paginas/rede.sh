@@ -132,7 +132,7 @@ nome_computador() {
         p "Este computador se chama $(hostname) e está no domínio SEDUC: o nome não pode ser trocado, porque a conta do computador no AD ficaria com o nome antigo. Para trocar, saia do domínio (Active Directory SEDUC), troque aqui e ingresse de novo."
     else
         texto nome "Novo nome do computador" "$(hostname)"
-        secundario "Letras sem acento, números e hífen. Padrão SEDUC: INEP-AMBIENTE-serial (ex.: 23012345-LMAT-1234) ou CR05-SETOR-serial. O sistema confere se outra máquina da rede já usa o nome e pede a senha do administrador."
+        secundario "Letras sem acento, números e hífen, até 15 caracteres. Padrão SEDUC, sem hífens: INEP, ambiente e 4 do serial (ex.: 23012345LEI1234) ou CR05, setor e 4 do serial (ex.: CR05INF1234). O sistema confere se outra máquina da rede já usa o nome e pede a senha do administrador."
         botao_secundario "Trocar o nome"
     fi
     fim_grupo
@@ -342,7 +342,7 @@ renovar() {
 
 nome_valido() {
     local LC_ALL=C   # sem isso, [A-Za-z] aceita letra acentuada no português
-    [[ "$1" =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$ ]]
+    [[ "$1" =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,13}[A-Za-z0-9])?$ ]]
 }
 
 renomear() {
@@ -353,7 +353,7 @@ renomear() {
         return 4
     fi
     if ! nome_valido "$NOVO"; then
-        aviso_fim "Nome inválido: use letras sem acento, números e hífen (sem hífen no começo ou no fim), até 63."
+        aviso_fim "Nome inválido: use letras sem acento, números e hífen (sem hífen no começo ou no fim), até 15."
         return 1
     fi
     if [ "${NOVO,,}" = "$(hostname | tr '[:upper:]' '[:lower:]')" ]; then

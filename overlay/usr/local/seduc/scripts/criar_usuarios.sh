@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 
 # Chamado pelo welcome.sh via pkexec com os logins marcados, na ordem da lista.
-# Uso: criar_usuarios.sh --seduc | [--id <escola|crede> <INEP|CREDE> <AMBIENTE> <nome da escola> | --manter-nome] <login> [login...]
+# Uso: criar_usuarios.sh --seduc | [--id <escola|crede> <INEP|CREDE> <AMBIENTE> <nome da escola> [--descricao <texto>] | --manter-nome] [--outro <login>] [login...]
+# --outro: usuário com o login digitado pelo técnico, senha igual ao login e os mesmos
+# grupos dos usuários da escola; recusa login inválido, dos usuários da lista ou que já
+# exista no computador (sairia com código 3).
 # Com --id (Central do Suporte), o nome do computador vem do identificar_computador.sh;
+# --descricao diz que local é o ambiente OUT (Outros);
 # sem ele, do primeiro usuário marcado, como antes.
 
 set -euo pipefail
 
-SCRIPT_VERSION="1.7-11"
+SCRIPT_VERSION="1.8-0"
 
 #####################
 ## VARIABLE GLOBAL ##
@@ -27,6 +31,24 @@ declare -A NOMES=(
     ["aee"]="AEE"
     ["gremio"]="Grêmio"
 )
+
+# Login do "outro" usuário: devolve o motivo da recusa (sucesso = inválido)
+login_outro_invalido() {
+    local L="$1" LC_ALL=C
+    if [[ ! "$L" =~ ^[a-z][a-z0-9_-]{2,31}$ ]]; then
+        echo "use de 3 a 32 letras minúsculas sem acento, números, - ou _, começando por letra"
+        return 0
+    fi
+    if [[ "$L" == "aluno" || -n "${NOMES[$L]:-}" ]]; then
+        echo "é um dos usuários da lista; marque-o lá"
+        return 0
+    fi
+    if getent passwd "$L" >/dev/null || getent group "$L" >/dev/null; then
+        echo "já existe um usuário ou grupo com esse nome neste computador"
+        return 0
+    fi
+    return 1
+}
 
 # Abreviação usada no hostname (esc-<abrev>-<serial>)
 declare -A ABREV=(
@@ -80,9 +102,23 @@ elif [[ "${1:-}" == "--id" ]]; then
     fi
     IDENT=("$2" "$3" "$4" "$5")
     shift 5
+    if [[ "${1:-}" == "--descricao" ]]; then
+        IDENT+=("${2:-}")
+        shift 2 || shift $#
+    fi
 fi
 
-if [[ $# -eq 0 ]]; then
+OUTRO=""
+if [[ "${1:-}" == "--outro" ]]; then
+    OUTRO="${2:-}"
+    shift 2 || shift $#
+    if MOTIVO=$(login_outro_invalido "$OUTRO"); then
+        echo "Usuário \"$OUTRO\" recusado: $MOTIVO"
+        exit 3
+    fi
+fi
+
+if [[ $# -eq 0 && -z "$OUTRO" ]]; then
     echo "Nenhum usuário informado."
     exit 1
 fi
@@ -105,6 +141,17 @@ done
 # computador; o nome de antes volta no fim
 NOME_ANTES=$(hostnamectl hostname 2>/dev/null || hostname)
 HOSTS_ANTES=$(grep -m1 '^127\.0\.1\.1' /etc/hosts || true)
+
+# Outro usuário (digitado pelo técnico): antes dos da lista, para não ser ele a dar o
+# nome do computador. Sozinho (sem --id, sem usuários da lista e sem o Aluno), o nome
+# de antes volta no fim, como no --manter-nome.
+if [[ -n "$OUTRO" ]] && (( ${#IDENT[@]} == 0 && ${#ESCOLA[@]} == 0 && ! ALUNO )); then
+    MANTER_NOME=1
+fi
+if [[ -n "$OUTRO" ]]; then
+    echo "--- Configurando o usuário digitado ($OUTRO)"
+    "$SCRIPTS/configurar_perfil_escola.sh" "$OUTRO" "$OUTRO" "$OUTRO" "outro" "esc"
+fi
 
 # Cada script de perfil define hostname e tema, então o último a rodar vence.
 # Rodamos em ordem inversa para que o primeiro marcado defina o computador.
@@ -130,6 +177,21 @@ elif (( MANTER_NOME )) && [[ -n "$NOME_ANTES" ]]; then
     hostnamectl hostname "$NOME_ANTES"
     if [[ -n "$HOSTS_ANTES" ]]; then
         sed -i "s/^127\.0\.1\.1.*/$HOSTS_ANTES/" /etc/hosts
+    fi
+else
+    # Sem --id (welcome em yad): os perfis dão o nome esc-<perfil>-<serial>, que pode
+    # passar de 15 caracteres; corta o serial pelo começo, ficam os últimos dígitos.
+    NOME=$(hostnamectl hostname 2>/dev/null || hostname)
+    if (( ${#NOME} > 15 )); then
+        if [[ "$NOME" =~ ^(.*-)([^-]+)$ ]] && (( ${#BASH_REMATCH[1]} <= 12 )); then
+            CURTO="${BASH_REMATCH[1]}${BASH_REMATCH[2]: -$(( 15 - ${#BASH_REMATCH[1]} ))}"
+        else
+            CURTO="${NOME:0:15}"
+            CURTO="${CURTO%%-}"
+        fi
+        echo "--- Nome do computador encurtado para 15 caracteres: $NOME -> $CURTO"
+        hostnamectl hostname "$CURTO"
+        sed -i "/^127\.0\.1\.1[[:space:]]/s/\b$NOME\b/$CURTO/g" /etc/hosts
     fi
 fi
 

@@ -3,7 +3,7 @@
 # Sem "set -e": em script de interface um erro não pode fechar a janela sem aviso.
 set -uo pipefail
 
-SCRIPT_VERSION="1.7-6"
+SCRIPT_VERSION="1.8-0"
 
 #####################
 ## VARIABLE GLOBAL ##
@@ -61,6 +61,7 @@ esac
 # Uma linha por informação, separada por "|":
 #   LIVE | ERRO|<texto> | SISTEMA|<nome> | USUARIO|<login>|<nome>|<grupo>|<1 se já existe>
 #   AMBIENTE|<escola|crede>|<sigla>|<nome> | IDENT|<tipo>|<INEP>|<CREDE>|<ambiente>|<escola>|<computador>
+#   DESCRICAO|<texto> (descrição do local no ambiente OUT, Outros)
 #   OCULTA (o administrador marcou "Não mostrar mais ao entrar")
 if [ "${1:-}" = "--listar" ]; then
     grep -q "casper" /proc/cmdline && echo "LIVE"
@@ -78,7 +79,9 @@ if [ "${1:-}" = "--listar" ]; then
     [ -r "$AMBIENTES" ] && grep -v '^[[:space:]]*#' "$AMBIENTES" | grep '|' | sed 's/^/AMBIENTE|/'
     if [ -r "$IDENTIFICACAO" ]; then
         ( . "$IDENTIFICACAO" 2>/dev/null
-          echo "IDENT|${TIPO:-}|${INEP:-}|${CREDE:-}|${AMBIENTE:-}|${ESCOLA:-}|${COMPUTADOR:-}" )
+          echo "IDENT|${TIPO:-}|${INEP:-}|${CREDE:-}|${AMBIENTE:-}|${ESCOLA:-}|${COMPUTADOR:-}"
+          [ -n "${AMBIENTE_DESCRICAO:-}" ] && echo "DESCRICAO|$AMBIENTE_DESCRICAO"
+          true )
     fi
     exit 0
 fi
@@ -183,6 +186,28 @@ select_usuarios() {
 }
 
 # Confirma a lista e as senhas antes de aplicar
+# Outro usuário, digitado pelo técnico (opcional; a senha é o próprio login).
+# Saída: o login (vazio = nenhum); Voltar retorna 1.
+pedir_outro() {
+    local L
+    while true; do
+        L=$(yad --entry \
+            --title="Outro usuário" \
+            --width=450 --center --borders=10 \
+            --window-icon=system-users \
+            --text="Outro usuário (opcional): digite o login de um usuário que não está na lista.\nA senha será igual ao login. Deixe vazio se não houver.\n\nLetras minúsculas sem acento, números, - ou _, de 3 a 32, começando por letra." \
+            --button="Voltar:1" --button="Avançar:0") || return 1
+        L=$(printf '%s' "$L" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')
+        if [ -z "$L" ] || [[ "$L" =~ ^[a-z][a-z0-9_-]{2,31}$ ]]; then
+            printf '%s' "$L"
+            return 0
+        fi
+        yad --warning --title="Login inválido" --center --borders=10 \
+            --text="O login <b>$(printf '%s' "$L" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')</b> não é válido.\n\nUse de 3 a 32 letras minúsculas sem acento, números, - ou _, começando por letra." \
+            --button="Corrigir:0"
+    done
+}
+
 confirm_usuarios() {
     local TEXTO="" LOGIN
 
@@ -274,19 +299,30 @@ while true; do
 
     mapfile -t SELECIONADOS < <(printf '%s\n' "$SAIDA" | tr -d '|' | sed '/^[[:space:]]*$/d')
 
-    if [ "${#SELECIONADOS[@]}" -eq 0 ]; then
+    OUTRO=$(pedir_outro) || continue
+    if [ "${#SELECIONADOS[@]}" -eq 0 ] && [ -z "$OUTRO" ]; then
         yad --warning --title="Nenhum usuário" --center --borders=10 \
             --text="Marque pelo menos um usuário para continuar." \
             --button="Voltar à lista:0" --button="Sair:1" || exit 0
         continue
     fi
 
-    echo "Selecionados: ${SELECIONADOS[*]}"
-    confirm_usuarios "${SELECIONADOS[@]}" || continue
+    echo "Selecionados: ${SELECIONADOS[*]} ${OUTRO:+(outro: $OUTRO)}"
+    confirm_usuarios ${OUTRO:+"$OUTRO"} "${SELECIONADOS[@]}" || continue
 
-    if setup_usuarios "${SELECIONADOS[@]}"; then
+    ARGS=()
+    [ -n "$OUTRO" ] && ARGS=(--outro "$OUTRO")
+    RC=0
+    setup_usuarios "${ARGS[@]}" "${SELECIONADOS[@]}" || RC=$?
+    if [ "$RC" -eq 0 ]; then
         finish
         break
+    fi
+    if [ "$RC" -eq 3 ]; then
+        yad --error --title="Usuário recusado" --center --borders=10 \
+            --text="O usuário <b>$OUTRO</b> não foi criado: o login é de um usuário da lista ou já existe neste computador.\n\nDetalhes em /usr/local/seduc/logs/criar_usuarios.log" \
+            --button="Voltar à lista:0" || exit 1
+        continue
     fi
 
     yad --error --title="Erro" --center --borders=10 \

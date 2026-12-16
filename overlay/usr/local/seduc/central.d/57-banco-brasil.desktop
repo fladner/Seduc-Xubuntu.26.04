@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Banco do Brasil
+Comment=Instala o módulo de segurança do Banco do Brasil (Warsaw) para todos os usuários
+Icon=/usr/local/seduc/icones/banco-brasil.svg
+Terminal=false
+X-SEDUC-Acesso=todos
+TryExec=/usr/local/seduc/scripts/instalar_warsaw.sh
+X-SEDUC-Bash=bancobrasil

@@ -18,6 +18,12 @@
         "installation_mode": "force_installed",
         "install_url": "https://get.webpkiplugin.com/firefox-extensions/2_18_2"
       }
+    },
+    "LocalNetworkAccess": {
+      "SkipDomains": [
+        "*.bb.com.br",
+        "*.caixa.gov.br"
+      ]
     }
   }
 }

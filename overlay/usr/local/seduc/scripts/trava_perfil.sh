@@ -3,7 +3,7 @@
 # Trava o perfil XFCE de todos os usuários: a cada boot, antes da tela de
 # login, devolve o padrão da SEDUC para painel, menu, tema, ícones, bordas e
 # efeitos das janelas, atalhos, energia, protetor de tela, teclado e idioma.
-# Baseado no trava-tema.sh (Carlos Renê - CREDE16 / Tadeu Fladiner - ASTIN).
+# Baseado no trava-tema.sh (CREDE 16 / Tadeu Fladiner - ASTIN).
 # A área de trabalho (xfce4-desktop) não é tocada: o papel de parede não muda
 # e fica com o xfce4_backdrop_monitor.
 # Desligado pela Central do Suporte ("Proteções da aparência"): com a marca
@@ -12,7 +12,7 @@
 
 set -euo pipefail
 
-SCRIPT_VERSION="1.7-1"
+SCRIPT_VERSION="1.7-13"
 
 #####################
 ## VARIABLE GLOBAL ##

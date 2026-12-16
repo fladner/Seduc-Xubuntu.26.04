@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-SCRIPT_VERSION="1.6-3"
+SCRIPT_VERSION="1.8-0"
 
 #####################
 ## VARIABLE GLOBAL ##
@@ -22,10 +22,11 @@ IDENTIFICACAO="/usr/local/seduc/identificacao.conf"
 ###############
 ## FUNCTIONS ##
 ###############
-# Nome de computador válido: letras sem acento, números e hífen, sem hífen nas pontas, até 63
+# Nome de computador válido: letras sem acento, números e hífen, sem hífen nas pontas, até
+# 15 caracteres (limite do NetBIOS no Windows, o mesmo do VDE-CE e do GCE)
 nome_valido() {
     local LC_ALL=C   # sem isso, [A-Za-z] aceita letra acentuada no português
-    [[ "$1" =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$ ]]
+    [[ "$1" =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,13}[A-Za-z0-9])?$ ]]
 }
 
 # Mesmo critério da Central (dominio_ad.sh): ingresso feito e não desfeito
@@ -52,7 +53,7 @@ ATUAL=$(hostnamectl hostname 2>/dev/null || hostname)
 echo "Nome atual: $ATUAL; pedido: $NOVO"
 
 if ! nome_valido "$NOVO"; then
-    echo "Nome inválido: use letras, números e hífen (sem hífen no começo ou no fim), até 63."
+    echo "Nome inválido: use letras, números e hífen (sem hífen no começo ou no fim), até 15."
     exit 2
 fi
 if [[ "${NOVO,,}" == "${ATUAL,,}" ]]; then

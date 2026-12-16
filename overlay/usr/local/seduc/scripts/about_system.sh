@@ -12,7 +12,7 @@ if [ -z "${1:-}" ] && command -v central-suporte >/dev/null 2>&1; then
     exec central-suporte --abrir sobre
 fi
 
-SCRIPT_VERSION="1.5-2"
+SCRIPT_VERSION="1.8-0"
 SYSTEM_VERSION="$(cat /usr/local/seduc/version 2>/dev/null || echo 1.1-0)"
 # Preenchido pelo build.sh com a data da compilação
 BUILD="28/10/2026"
@@ -23,9 +23,9 @@ if [ -r "$IDENTIFICACAO" ]; then
     ESCOLA=$(
         . "$IDENTIFICACAO" 2>/dev/null
         if [ "${TIPO:-}" = escola ]; then
-            echo "${ESCOLA:-Escola} (INEP ${INEP:-?}) - ${AMBIENTE_NOME:-}"
+            echo "${ESCOLA:-Escola} (INEP ${INEP:-?}) - ${AMBIENTE_NOME:-}${AMBIENTE_DESCRICAO:+: $AMBIENTE_DESCRICAO}"
         elif [ "${TIPO:-}" = crede ]; then
-            echo "CREDE ${CREDE:-?} - ${AMBIENTE_NOME:-}"
+            echo "CREDE ${CREDE:-?} - ${AMBIENTE_NOME:-}${AMBIENTE_DESCRICAO:+: $AMBIENTE_DESCRICAO}"
         else
             echo "SEDUC"
         fi
@@ -33,7 +33,6 @@ if [ -r "$IDENTIFICACAO" ]; then
 fi
 DISTRO="Seduc Xubuntu 26"
 DEV="Tadeu Fladiner Costa Pereira"
-THANKS="Carlos Renê P. Jr"
 REPORT="tadeu.pereira@seduc.ce.gov.br"
 
 
@@ -71,7 +70,6 @@ if [ "${1:-}" = "--listar" ]; then
     campo "Baseada" "$FLAVOR $LINUX_VERSION ($CODENAME)"
     campo "Compilação" "$BUILD"
     campo "Desenvolvido por" "$DEV"
-    campo "Agradecimentos" "$THANKS"
     echo "CONTATO|$REPORT"
     exit 0
 fi
@@ -89,7 +87,6 @@ $ESCOLA
 <b>Baseada:</b> $FLAVOR $LINUX_VERSION ($CODENAME)
 <b>Compilação:</b> $BUILD
 <b>Desenvolvido por:</b> $DEV
-<b>Agradecimentos:</b> $THANKS
 <b>Reportar bug ou sugestão:</b> $REPORT
 "
 

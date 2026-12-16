@@ -17,8 +17,10 @@ Conferir:  sha256sum *.deb
 
 Central do Suporte em web (repositório fladner/central-suporte, compilado do
 código; o pacote/empacotar.sh gera o .deb e o pacote de entrega com o incorporar.sh):
-  seduc-central-suporte_1.2.11_amd64.deb
-             5528bcb9da844956ae2846bdd63f5a41dd88217518a74719f07dbe29886b7bb1
+  seduc-central-suporte_1.2.12_amd64.deb
+             8fdb1c9b2ad2a2261884607993de2e2d43c8bb967b71b315df8e5b8e065c505d
+             (1.2.12 compilada com o Go 1.27.5 em ~/go-sdk, sem Docker, com os
+             mesmos passos do empacotar.sh; dpkg-deb --root-owner-group)
 
 Agente VDE-CE (seduc-netmonitor-agent, em Go, tela web), do canal testing do
 repositório apt.fladnernetworks.com.br (Release assinado pela chave de
@@ -57,6 +59,15 @@ SHA-256 (cd instaladores && sha256sum -c):
   6699b0aa1f1b846cc2937f99356a360fd58f5e1c1a123e4030c3bfcaff3a16be  Logus.png
   04df169c9672fb8f51479805d47bdb32f4203ea911df0b4b25612e545ff50e90  safenetauthenticationclient_10.9.6885_amd64.deb
   e51c0084bf0062c88ad4392f5ad2060a3eb6372c109034ed450fc9aa60ab45b7  safesign-ic-standard-4.8.0.0-ub2604-amd64.deb
+  aef94e53a242556485d5309bb3a00ecea09380e5ab13474478ca7d72f59ada48  ubuntu_64bits.run
+
+Banco do Brasil (instalar_warsaw.sh, página Banco do Brasil da Central):
+  instaladores/ubuntu_64bits.run: Warsaw 2.21.9-2 da GAS Tecnologia (21/08/2025),
+  https://cloud.gastecnologia.com.br/gas/warsaw/install/ubuntu_64bits.run
+  (a 2.21.5 do site do BB não abre a porta 30900 no Ubuntu 26.04). Executável com um
+  zip anexado; o script não o executa, só tira dele o warsaw_2.21.9-2_amd64.deb
+  (SHA-256 189847045ff2c0909cc2b6a10bf35a98e95f7ffe595223989748e5b569c86f8a) e a
+  licença. Sem o arquivo na máquina, a página baixa do mesmo endereço.
 
 SIGE (das ISOs SEDUC 20.04/22.04, /usr/local/Dados/apps):
   instaladores/orant_work.tar.gz, Oracle Forms 5.0 do SIGE

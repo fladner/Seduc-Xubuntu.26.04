@@ -11,7 +11,11 @@
 # Tudo que vem do usuário ou de comandos passa por "esc" antes de entrar no HTML.
 # Sem JavaScript próprio: a Central não roda scripts das páginas (só os dela).
 
-SCRIPT_VERSION="1.6-2"
+SCRIPT_VERSION="1.8-0"
+
+# Bash 5.2 em diante: sem isto, o "&" na troca do ${t//x/y} vira o texto achado e o
+# esc escreveria "<lt;" em vez de "&lt;"
+shopt -u patsub_replacement 2>/dev/null || true
 
 # HTML escapado, sem quebra de linha no fim
 esc() {

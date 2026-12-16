@@ -1,3 +1,39 @@
+## 1.8-0 - 14/12/2026
+    - Ambientes: novo ambiente Outros (sigla OUT) nas escolas; o ambientes.conf passa
+      a ser a lista única de ambientes da imagem, do VDE-CE e do GCE
+    - Boas-vindas: em Outros, a Central pede a descrição do local (texto livre), gravada
+      em AMBIENTE_DESCRICAO no identificacao.conf; o nome do computador usa a sigla OUT
+    - Sobre o sistema mostra a descrição do local junto do ambiente
+    - Nome do computador sem hífens e com até 15 caracteres (limite do Windows), igual
+      no VDE-CE e no GCE: <INEP><ambiente><4 do serial>, ex.: 23012345LEI1234, e
+      CR<nn><setor><4 do serial> na CREDE, ex.: CR05INF1234; com o nome em uso na rede,
+      outros 4 caracteres do serial e depois os 3 últimos com um dígito de 2 a 9
+    - Ambientes da escola com siglas de 3 letras: LMAT passa a LMT, LLIN a LLN, COORD
+      a CRD, PROF a PRF e MULTI a MUL; os computadores já identificados mantêm o nome
+    - Ferramentas de rede: a troca do nome aceita até 15 caracteres (era 63)
+    - Boas-vindas: campo "Outro usuário" para escola e CREDE, em que o técnico digita
+      o login de um usuário fora da lista; a senha é igual ao login, com os mesmos
+      grupos dos usuários da escola. Login inválido, da lista ou que já exista no
+      computador é recusado (nunca troca a senha de um usuário existente). Sozinho, sem a
+      identificação da escola, não muda o nome do computador
+    - Boas-vindas em yad: o nome esc-<perfil>-<serial> é cortado para 15 caracteres,
+      com os últimos caracteres do serial (ex.: esc-dir-m601658)
+    - Central do Suporte em web 1.2.12: descrição do local em Outros e campo Outro
+      usuário nas Boas-vindas, com os nomes de computador de até 15 caracteres; sem o
+      INEP, a página esconde o ambiente e avisa que o computador fica com o nome atual
+    - Central do Suporte: nova página Banco do Brasil, que instala o módulo de
+      segurança do BB (Warsaw 2.21.9-2, da GAS Tecnologia; a 2.21.5 do site do BB não
+      abre a porta 30900 no Ubuntu 26.04), com a licença de uso mostrada para aceitar e o
+      símbolo do BB como ícone
+    - Banco do Brasil: em todo login, cada usuário (antigo ou novo, local ou do
+      domínio) recebe os atalhos que o Warsaw procura para o Firefox e o Chrome do
+      Ubuntu 26.04 e o módulo dele já iniciado
+    - Firefox e Chrome: os sites do BB e da Caixa podem acessar o módulo de segurança
+      no próprio computador sem o pedido de "acessar outros aplicativos e serviços
+      neste dispositivo" (políticas LocalNetworkAccess e LocalNetworkAccessAllowedForUrls)
+    - Central do Suporte: as páginas em bash mostravam códigos estranhos no lugar dos
+      sinais < e > e das aspas (efeito do bash 5.2 em diante); voltaram a aparecer certos
+
 ## 1.7-13 - 11/12/2026
     - Instalador de Tokens: o Assinador SERPRO passa para a 4.6.1; a 4.6.0 saiu
       do servidor do SERPRO e a instalação dele falhava
