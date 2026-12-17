@@ -1,4 +1,4 @@
-## 1.8-0 - 16/12/2026
+## 1.8-0 - 17/12/2026
     - Ambientes: novo ambiente Outros (sigla OUT) nas escolas; o ambientes.conf passa
       a ser a lista única de ambientes da imagem, do VDE-CE e do GCE
     - Boas-vindas: em Outros, a Central pede a descrição do local (texto livre), gravada

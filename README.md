@@ -17,7 +17,7 @@ O `build.sh` parte da ISO anterior, aplica as mudanças deste repositório e ger
 | `config/arquivos-remover.txt` | Arquivos apagados da imagem |
 | `config/debs-atualizador.txt` | `.deb` criados para a ISO que o `seduc_setup.sh` instala nas máquinas já instaladas |
 | `config/*.gpg` | Chaves públicas: repositório NetMonitor e atualizador do `seduc_setup.sh` |
-| `debs/` | `.deb` extras (Epson, RustDesk, Web PKI, Central do Suporte em web) e `debs/instaladores/` (tokens e assinadores do painel); não versionados, veja `debs/LEIAME.txt` |
+| `debs/` | `.deb` extras (Epson, RustDesk, Web PKI, Central do Suporte em web) e `debs/instaladores/` (tokens, assinadores e o módulo do Banco do Brasil); não versionados, veja `debs/LEIAME.txt` |
 | `scripts/` | `seduc_setup.sh`, pacotes do sistema e `.deb` nossos, publicados e assinados para as máquinas instaladas |
 | `tools/` | Ferramentas de manutenção |
 | `overlay/usr/local/seduc/changelog` | O que mudou em cada versão |
