@@ -1,3 +1,9 @@
+## 1.8-1 - 30/12/2026
+    - Notebooks: o touchpad passa a clicar com o toque (toque duplo abre, dois dedos é o
+      botão direito), na tela de login e em todos os usuários; antes só os botões
+      físicos clicavam. Vale depois de reiniciar o computador
+    - seduc_setup.sh 1.8-1
+
 ## 1.8-0 - 17/12/2026
     - Ambientes: novo ambiente Outros (sigla OUT) nas escolas; o ambientes.conf passa
       a ser a lista única de ambientes da imagem, do VDE-CE e do GCE
